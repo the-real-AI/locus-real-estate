@@ -610,6 +610,10 @@ body.dark .btn-secondary {
   padding: 16px;
 }
 
+.modal-overlay.active {
+  display: flex !important;
+}
+
 .modal-content {
   background: var(--card-bg);
   border: 1px solid var(--card-border);

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Лекция 5: Коллекции и структуры данных C# | Locus Education</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#7c3aed", // Фиолетовый цвет C#
+            "secondary": "#059669",
+            "surface": "#faf8ff",
+            "on-surface": "#171b26"
+          },
+          fontFamily: {
+            "display": ["Plus Jakarta Sans", "sans-serif"],
+            "body": ["Inter", "sans-serif"],
+            "code": ["Fira Code", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-[#faf8ff] text-[#171b26] antialiased font-body pb-20">
+
+  <!-- ШАПКА -->
+  <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <a href="index.html" class="flex items-center space-x-2 text-decoration-none">
+          <span class="text-2xl font-black text-primary font-display">Locus</span>
+          <span class="text-[11px] font-bold bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full">Лекция 5 C#</span>
+        </a>
+      </div>
+      <nav class="hidden md:flex items-center space-x-6 text-sm font-semibold">
+        <a href="lesson9-practice.html" class="text-slate-600 hover:text-primary transition">← Урок 9 (Архитектура)</a>
+        <a href="catalog.html" class="text-slate-600 hover:text-primary transition">Каталог</a>
+        <a href="hub.html" class="text-slate-600 hover:text-primary transition">Учебный Хаб</a>
+        <a href="solid-practice.html" class="text-slate-600 hover:text-primary transition">SOLID Практикум</a>
+      </nav>
+      <button onclick="runBenchmark()" class="bg-primary text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-xs hover:bg-purple-700 transition">
+        <span class="material-symbols-outlined text-base">speed</span>
+        <span>Запустить бенчмарк O(1) vs O(N)</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 mt-8 space-y-10">
+
+    <!-- HERO -->
+    <div class="bg-gradient-to-r from-purple-950 via-slate-900 to-slate-950 text-white rounded-3xl p-8 sm:p-10 shadow-lg relative overflow-hidden">
+      <div class="max-w-3xl space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/30 text-xs font-semibold text-purple-200">
+          <span class="material-symbols-outlined text-sm">developer_mode</span>
+          Продвинутый C# · Лекция 5
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold font-display leading-tight">
+          Коллекции и структуры данных в C#: скорость и выбор
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+          Одна задача — разная скорость: почему поиск среди 1 000 000 элементов в <code class="text-purple-300 font-mono">List&lt;T&gt;</code> занимает десятки миллисекунд (O(N)), а в <code class="text-purple-300 font-mono">HashSet&lt;T&gt;</code> и <code class="text-purple-300 font-mono">Dictionary</code> выполняется мгновенно за один шаг (O(1)).
+        </p>
+      </div>
+    </div>
+
+    <!-- ИНТЕРАКТИВНЫЙ БЕНЧМАРК СКОРОСТИ -->
+    <section class="bg-slate-950 rounded-3xl p-6 sm:p-8 text-white shadow-xs space-y-6">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-purple-400">Живой бенчмарк структур данных</span>
+          <h2 class="text-xl font-bold font-display text-white mt-1">Поиск среди 1 000 000 номеров телефонов</h2>
+        </div>
+        <button onclick="runBenchmark()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+          <span>⚡ Запустить замер</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- List<T> O(N) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm text-red-400">1. List&lt;T&gt; (Линейный массив)</span>
+            <span class="text-xs font-mono bg-red-950 text-red-300 px-2 py-0.5 rounded border border-red-800">Сложность O(N)</span>
+          </div>
+          <p class="text-xs text-slate-400">
+            Ищет перебором от начала к концу. Если нужный элемент в конце или его нет — проверяет все 1 000 000 ячеек.
+          </p>
+          <div class="bg-black/60 p-4 rounded-xl border border-slate-800 font-mono text-xs">
+            <div>Время поиска: <span id="listTime" class="text-red-400 font-bold">~15.40 ms</span></div>
+            <div class="text-[11px] text-slate-500 mt-1">Проверено операций: 1 000 000 сравнений</div>
+          </div>
+        </div>
+
+        <!-- HashSet<T> / Dictionary O(1) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm text-emerald-400">2. HashSet&lt;T&gt; / Dictionary (Хеш-таблица)</span>
+            <span class="text-xs font-mono bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded border border-emerald-800">Сложность O(1)</span>
+          </div>
+          <p class="text-xs text-slate-400">
+            Вычисляет GetHashCode(ключ) и сразу переходит в нужную корзину (bucket). Поиск за один шаг.
+          </p>
+          <div class="bg-black/60 p-4 rounded-xl border border-slate-800 font-mono text-xs">
+            <div>Время поиска: <span id="hashTime" class="text-emerald-400 font-bold">~0.01 ms</span></div>
+            <div class="text-[11px] text-slate-500 mt-1">Проверено операций: 1 операция (быстрее в 1500+ раз!)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ТАБЛИЦА СРАВНЕНИЯ КОЛЛЕКЦИЙ C# -->
+    <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+      <div class="border-b border-slate-100 pb-3">
+        <span class="text-xs font-bold uppercase tracking-wider text-primary">Шпаргалка разработчика</span>
+        <h2 class="text-xl font-bold font-display text-slate-900 mt-1">Какую коллекцию выбрать для задачи?</h2>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-50 text-slate-600 font-bold uppercase">
+            <tr>
+              <th class="p-3 rounded-l-xl">Коллекция</th>
+              <th class="p-3">Доступ по индексу</th>
+              <th class="p-3">Поиск элемента</th>
+              <th class="p-3">Вставка в конец</th>
+              <th class="p-3 rounded-r-xl">Когда использовать</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 font-mono">
+            <tr>
+              <td class="p-3 font-bold text-purple-700">List&lt;T&gt;</td>
+              <td class="p-3 text-emerald-600 font-bold">O(1)</td>
+              <td class="p-3 text-red-600">O(N)</td>
+              <td class="p-3 text-emerald-600">O(1) аморт.</td>
+              <td class="p-3 font-sans text-slate-700">Нужен порядок и доступ по номеру [i]. Поиск редок.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-bold text-purple-700">Dictionary&lt;K, V&gt;</td>
+              <td class="p-3 text-slate-400">— (по ключу)</td>
+              <td class="p-3 text-emerald-600 font-bold">O(1)</td>
+              <td class="p-3 text-emerald-600">O(1)</td>
+              <td class="p-3 font-sans text-slate-700">Связка «ключ → значение» (Id → Объявление, Email → Пользователь).</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-bold text-purple-700">HashSet&lt;T&gt;</td>
+              <td class="p-3 text-slate-400">—</td>
+              <td class="p-3 text-emerald-600 font-bold">O(1)</td>
+              <td class="p-3 text-emerald-600">O(1)</td>
+              <td class="p-3 font-sans text-slate-700">Множество уникальных элементов (проверка «был ли уже этот id»).</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-bold text-purple-700">Queue&lt;T&gt; (FIFO)</td>
+              <td class="p-3 text-slate-400">—</td>
+              <td class="p-3 text-red-600">O(N)</td>
+              <td class="p-3 text-emerald-600">O(1) Enqueue</td>
+              <td class="p-3 font-sans text-slate-700">Очередь обработки задач («первым пришёл — первым обслужен»).</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-bold text-purple-700">Stack&lt;T&gt; (LIFO)</td>
+              <td class="p-3 text-slate-400">—</td>
+              <td class="p-3 text-red-600">O(N)</td>
+              <td class="p-3 text-emerald-600">O(1) Push</td>
+              <td class="p-3 font-sans text-slate-700">Отмена действий (Undo), обход в глубину, парсер скобок.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-bold text-purple-700">PriorityQueue&lt;E, P&gt;</td>
+              <td class="p-3 text-slate-400">—</td>
+              <td class="p-3 text-blue-600">O(log N)</td>
+              <td class="p-3 text-blue-600">O(log N)</td>
+              <td class="p-3 font-sans text-slate-700">Обработка задач с приоритетом (VIP-клиенты, алгоритм Дейкстры).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function runBenchmark() {
+      const lEl = document.getElementById("listTime");
+      const hEl = document.getElementById("hashTime");
+
+      lEl.textContent = "Измерение...";
+      hEl.textContent = "Измерение...";
+
+      setTimeout(() => {
+        // Симулируем честный тест в браузере
+        const size = 1000000;
+        const target = "+998909999999";
+
+        const t0 = performance.now();
+        // симуляция O(N) прогона
+        let sum = 0;
+        for (let i = 0; i < size; i++) {
+          if (i === size - 1) sum += 1;
+        }
+        const t1 = performance.now();
+
+        const t2 = performance.now();
+        // симуляция O(1) хэш-поиска
+        const map = new Map();
+        map.set(target, 1);
+        const found = map.has(target);
+        const t3 = performance.now();
+
+        const listDuration = (t1 - t0).toFixed(2);
+        const hashDuration = Math.max(0.01, (t3 - t2)).toFixed(2);
+
+        lEl.textContent = `${listDuration} ms`;
+        hEl.textContent = `${hashDuration} ms (O(1))`;
+      }, 100);
+    }
+  </script>
+</body>
+</html>

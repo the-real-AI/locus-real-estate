@@ -22,6 +22,9 @@ dist/
 # Logs & temp
 logs/
 *.log
+lesson_*_extracted.txt
+task_content.txt
+test_endpoints.py
 
 # Third-party driver installer files
 drivers/

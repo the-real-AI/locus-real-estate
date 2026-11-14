@@ -1,6 +1,10 @@
+using System.Security.Claims;
+using ListingsApi.Auth;
 using ListingsApi.Contracts;
 using ListingsApi.Models;
 using ListingsApi.Services;
+using ListingsApi.Validators;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace ListingsApi.Endpoints;
 
@@ -11,196 +15,137 @@ public static class ListingEndpoints
         var group = app.MapGroup("/api/listings").WithTags("Объявления недвижимости (Minimal API)");
 
         // 1. GET /api/listings/count
-        group.MapGet("/count", (ListingStore store) =>
-            Results.Ok(new CountResponse(store.GetCount())))
+        group.MapGet("/count", async (ListingService service) =>
+            TypedResults.Ok(new CountResponse(await service.GetCountAsync())))
         .WithName("GetListingsCount")
         .WithSummary("Количество объявлений")
-        .WithDescription("Возвращает общее количество объявлений в хранилище (в формате { count: N })");
+        .WithDescription("Возвращает общее количество объявлений в хранилище");
 
-        // 2. GET /api/listings (с фильтрацией, сортировкой и пагинацией)
-        group.MapGet("/", (
-            ListingStore store,
-            string? district,
+        // 2. GET /api/listings (с пагинацией, фильтрацией и сортировкой — Уроки 3, 5, 8)
+        group.MapGet("/", async (
+            ListingService service,
+            ClaimsPrincipal user,
+            int? districtId,
             decimal? maxPrice,
             string? sort,
             int? page,
             int? pageSize) =>
         {
-            var items = store.GetAll().AsEnumerable();
+            int? userId = user.Identity?.IsAuthenticated == true ? user.GetUserId() : null;
 
-            if (district is not null)
-                items = items.Where(l => l.District.Equals(district, StringComparison.OrdinalIgnoreCase));
-
-            if (maxPrice is not null)
-                items = items.Where(l => l.Price <= maxPrice);
-
-            if (!string.IsNullOrWhiteSpace(sort))
+            if (page.HasValue || pageSize.HasValue || !string.IsNullOrEmpty(sort))
             {
-                switch (sort.ToLowerInvariant())
-                {
-                    case "price":
-                        items = items.OrderBy(l => l.Price);
-                        break;
-                    case "-price":
-                        items = items.OrderByDescending(l => l.Price);
-                        break;
-                    default:
-                        return Results.BadRequest("Неизвестное значение параметра sort. Допустимы: price, -price");
-                }
+                var p = page ?? 1;
+                var ps = pageSize ?? 6; // по умолчанию 6 по уроку 8
+                var paged = await service.GetPageAsync(districtId, maxPrice, p, ps, sort, userId);
+                return Results.Ok(paged);
             }
 
-            var totalCount = items.Count();
-
-            if (page.HasValue || pageSize.HasValue)
-            {
-                int p = page ?? 1;
-                int ps = pageSize ?? 10;
-                if (p < 1 || ps < 1)
-                    return Results.BadRequest("Параметры page и pageSize должны быть больше 0");
-
-                var pagedItems = items.Skip((p - 1) * ps).Take(ps).Select(ToResponse).ToList();
-                return Results.Ok(new PagedResult<ListingResponse>(pagedItems, totalCount, p, ps));
-            }
-
-            return Results.Ok(items.Select(ToResponse));
+            var all = await service.GetAllAsync(userId);
+            return Results.Ok(all);
         })
         .WithName("GetListings")
-        .WithSummary("Список объявлений с фильтром по району, макс. цене, сортировке и пагинации");
+        .WithSummary("Список объявлений с фильтрами, пагинацией и сортировкой");
 
         // 3. GET /api/listings/{id}
-        group.MapGet("/{id:int}", (int id, ListingStore store) =>
-            store.Get(id) is { } listing
-                ? Results.Ok(ToResponse(listing))
-                : Results.NotFound())
+        group.MapGet("/{id:int}", async (int id, ListingService service, ClaimsPrincipal user) =>
+        {
+            int? userId = user.Identity?.IsAuthenticated == true ? user.GetUserId() : null;
+            var listing = await service.GetByIdAsync(id, userId);
+            return listing is not null ? Results.Ok(listing) : Results.NotFound();
+        })
         .WithName("GetListing")
-        .WithSummary("Одно объявление по идентификатору (id)");
+        .WithSummary("Получить объявление по id");
 
-        // 4. POST /api/listings — сохраняем OwnerId из заголовка X-Client-Id
-        group.MapPost("/", async (HttpContext context, CreateListingRequest request, ListingStore store) =>
+        // 4. POST /api/listings — создание только авторизованными пользователями (Уроки 6, 7)
+        group.MapPost("/", async Task<Results<Created<ListingResponse>, ValidationProblem>>
+            (CreateListingRequest request, ListingService service, ClaimsPrincipal user) =>
         {
-            if (string.IsNullOrWhiteSpace(request.Title))
-                return Results.BadRequest("Поле title обязательно для заполнения");
-            if (request.Price <= 0)
-                return Results.BadRequest("Поле price должно быть больше 0");
-            if (request.Rooms is < 1 or > 10)
-                return Results.BadRequest("Поле rooms должно быть от 1 до 10");
+            var userId = user.GetUserId();
+            var created = await service.CreateAsync(request, userId);
+            if (created is null)
+            {
+                return TypedResults.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["districtId"] = ["Указанный район не найден"]
+                });
+            }
 
-            var clientId = context.Request.Headers["X-Client-Id"].FirstOrDefault();
-            if (!string.IsNullOrEmpty(clientId))
-                request = request with { OwnerId = clientId };
-
-            var created = store.Add(request);
-            return Results.Created($"/api/listings/{created.Id}", ToResponse(created));
+            return TypedResults.Created($"/api/listings/{created.Id}", created);
         })
+        .AddEndpointFilter<ValidationFilter<CreateListingRequest>>()
+        .ProducesValidationProblem()
+        .RequireAuthorization()
         .WithName("CreateListing")
-        .WithSummary("Создать новое объявление");
+        .WithSummary("Создать объявление (требуется JWT токен)");
 
-        // 5. PUT /api/listings/{id} — проверяем X-Client-Id или права администратора
-        group.MapPut("/{id:int}", async (HttpContext context, int id, UpdateListingRequest request, ListingStore store) =>
+        // 5. PUT /api/listings/{id} — редактирование только автором (Уроки 6, 7)
+        group.MapPut("/{id:int}", async (int id, UpdateListingRequest request, ListingService service, ClaimsPrincipal user) =>
         {
-            if (string.IsNullOrWhiteSpace(request.Title) || request.Price <= 0)
-                return Results.BadRequest("Поле title обязательно, price должна быть > 0");
-
-            var clientId = context.Request.Headers["X-Client-Id"].FirstOrDefault();
-            string? requesterId = string.IsNullOrEmpty(clientId) ? null : clientId;
-
-            if (AdminEndpoints.IsAuthorized(context))
-            {
-                requesterId = null; // Администратор может редактировать любые объявления
-            }
-
-            var result = store.Update(id, request, requesterId);
+            var userId = user.GetUserId();
+            var result = await service.UpdateAsync(id, request, userId);
             return result switch
             {
-                OwnerCheckResult.Ok        => Results.NoContent(),
-                OwnerCheckResult.NotFound  => Results.NotFound(),
-                OwnerCheckResult.Forbidden => Results.Problem(
-                    "Вы можете редактировать только свои объявления", statusCode: 403),
-                _                          => Results.StatusCode(500)
+                ChangeResult.Ok        => Results.NoContent(),
+                ChangeResult.NotFound  => Results.NotFound(),
+                ChangeResult.Forbidden => Results.Problem("Вы можете редактировать только свои объявления", statusCode: 403),
+                _                      => Results.StatusCode(500)
             };
         })
+        .AddEndpointFilter<ValidationFilter<UpdateListingRequest>>()
+        .ProducesValidationProblem()
+        .RequireAuthorization()
         .WithName("UpdateListing")
-        .WithSummary("Заменить объявление целиком (PUT)");
+        .WithSummary("Редактировать объявление (только автор)");
 
-        // 6. PATCH /api/listings/{id}/price
-        group.MapPatch("/{id:int}/price", async (HttpContext context, int id, PatchPriceRequest request, ListingStore store) =>
+        // 6. DELETE /api/listings/{id} — удаление только автором (Урок 7)
+        group.MapDelete("/{id:int}", async (int id, ListingService service, ClaimsPrincipal user) =>
         {
-            if (request.Price <= 0)
-                return Results.BadRequest("Поле price должно быть больше 0");
-
-            var clientId = context.Request.Headers["X-Client-Id"].FirstOrDefault();
-            string? requesterId = string.IsNullOrEmpty(clientId) ? null : clientId;
-
-            if (AdminEndpoints.IsAuthorized(context))
-            {
-                requesterId = null; // Администратор может изменять цену любого объявления
-            }
-
-            var result = store.UpdatePrice(id, request.Price, requesterId);
-            if (result == OwnerCheckResult.NotFound)
-                return Results.NotFound();
-            if (result == OwnerCheckResult.Forbidden)
-                return Results.Problem("Вы можете редактировать только свои объявления", statusCode: 403);
-
-            var updated = store.Get(id);
-            return updated is not null
-                ? Results.Ok(ToResponse(updated))
-                : Results.NotFound();
-        })
-        .WithName("PatchListingPrice")
-        .WithSummary("Изменить только цену объявления (PATCH)");
-
-        // 7. DELETE /api/listings/{id}
-        group.MapDelete("/{id:int}", async (HttpContext context, int id, ListingStore store) =>
-        {
-            var clientId = context.Request.Headers["X-Client-Id"].FirstOrDefault();
-            string? requesterId = string.IsNullOrEmpty(clientId) ? null : clientId;
-
-            if (AdminEndpoints.IsAuthorized(context))
-            {
-                requesterId = null; // Администратор может удалять любые объявления
-            }
-
-            var result = store.Delete(id, requesterId);
+            var userId = user.GetUserId();
+            var result = await service.DeleteAsync(id, userId);
             return result switch
             {
-                OwnerCheckResult.Ok        => Results.NoContent(),
-                OwnerCheckResult.NotFound  => Results.NotFound(),
-                OwnerCheckResult.Forbidden => Results.Problem(
-                    "Вы можете удалять только свои объявления", statusCode: 403),
-                _                          => Results.StatusCode(500)
+                ChangeResult.Ok        => Results.NoContent(),
+                ChangeResult.NotFound  => Results.NotFound(),
+                ChangeResult.Forbidden => Results.Problem("Вы можете удалять только свои объявления", statusCode: 403),
+                _                      => Results.StatusCode(500)
             };
         })
+        .RequireAuthorization()
         .WithName("DeleteListing")
-        .WithSummary("Удалить объявление");
+        .WithSummary("Удалить объявление (только автор)");
 
-        // 8. POST /api/listings/upload — загрузка фото
-        group.MapPost("/upload", async (IFormFile file, IWebHostEnvironment env) =>
+        // 7. POST /api/listings/{id}/photo — загрузка фото через IPhotoStorage (Уроки 8 и 9)
+        group.MapPost("/{id:int}/photo", async Task<Results<Ok<PhotoResponse>,
+                NotFound, ForbidHttpResult, ValidationProblem>>
+            (int id, IFormFile file, ClaimsPrincipal user, ListingService service) =>
+            await service.SetPhotoAsync(id, user.GetUserId(), file) switch
+            {
+                { Result: ChangeResult.NotFound }  => TypedResults.NotFound(),
+                { Result: ChangeResult.Forbidden } => TypedResults.Forbid(),
+                { Error: { } e }                   => TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["file"] = [e] }),
+                { Url: { } url }                   => TypedResults.Ok(new PhotoResponse(url)),
+                _                                  => TypedResults.NotFound()
+            })
+        .RequireAuthorization()
+        .DisableAntiforgery()
+        .WithName("UploadListingPhoto")
+        .WithSummary("Загрузить фото к объявлению (только автор)");
+
+        // 8. Legacy Upload эндпоинт для совместимости
+        group.MapPost("/upload", async (IFormFile file, IPhotoStorage storage) =>
         {
             if (file is null || file.Length == 0)
                 return Results.BadRequest("Файл фотографии не выбран");
 
-            var uploadsFolder = Path.Combine(env.WebRootPath, "uploads");
-            if (!Directory.Exists(uploadsFolder))
-                Directory.CreateDirectory(uploadsFolder);
+            var error = PhotoRules.Check(file);
+            if (error is not null)
+                return Results.BadRequest(error);
 
-            var ext = Path.GetExtension(file.FileName);
-            var uniqueFileName = $"{Guid.NewGuid()}{ext}";
-            var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-            using (var stream = new FileStream(filePath, FileMode.Create))
-            {
-                await file.CopyToAsync(stream);
-            }
-
-            var fileUrl = $"/uploads/{uniqueFileName}";
-            return Results.Ok(new FileUploadResponse(fileUrl, uniqueFileName));
+            var url = await storage.SaveAsync(file);
+            return Results.Ok(new FileUploadResponse(url, Path.GetFileName(url)));
         })
         .DisableAntiforgery()
-        .WithName("UploadListingPhoto")
-        .WithSummary("Загрузить файл фотографии объявления");
+        .WithName("UploadGenericPhoto");
     }
-
-    private static ListingResponse ToResponse(Listing l) =>
-        new(l.Id, l.Title, l.Price, l.District, l.Address, l.Rooms, l.ImageUrl ?? "", l.OwnerId ?? "", l.CreatedAt);
 }

@@ -1,0 +1,61 @@
+<div class="max-w-md mx-auto my-12 bg-white rounded-3xl border border-slate-200 p-8 shadow-xs space-y-6">
+  <div class="text-center space-y-1">
+    <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 text-2xl font-bold mb-2">
+      📝
+    </div>
+    <h1 class="text-2xl font-bold font-display text-slate-900">Регистрация в Locus</h1>
+    <p class="text-xs text-slate-500">Создайте аккаунт для публикации объявлений</p>
+  </div>
+
+  @if (generalError()) {
+    <div class="bg-red-50 border border-red-200 text-red-700 p-3.5 rounded-xl text-xs font-semibold">
+      {{ generalError() }}
+    </div>
+  }
+
+  <form (ngSubmit)="onSubmit()" class="space-y-4">
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Email</label>
+      <input
+        type="email"
+        placeholder="user@example.uz"
+        [ngModel]="email()"
+        (ngModelChange)="email.set($event)"
+        name="email"
+        class="w-full rounded-xl border-slate-200 p-3 text-sm focus:ring-primary focus:border-primary"
+        [class.border-red-500]="getError('email')"
+        required />
+      @if (getError('email'); as err) {
+        <div class="text-xs text-red-500 font-semibold mt-1">{{ err }}</div>
+      }
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Пароль (от 8 символов + цифра)</label>
+      <input
+        type="password"
+        placeholder="••••••••"
+        [ngModel]="password()"
+        (ngModelChange)="password.set($event)"
+        name="password"
+        class="w-full rounded-xl border-slate-200 p-3 text-sm focus:ring-primary focus:border-primary"
+        [class.border-red-500]="getError('password')"
+        required />
+      @if (getError('password'); as err) {
+        <div class="text-xs text-red-500 font-semibold mt-1">{{ err }}</div>
+      }
+    </div>
+
+    <button
+      type="submit"
+      [disabled]="loading()"
+      class="w-full bg-emerald-600 text-white text-sm font-bold py-3 rounded-xl shadow-xs hover:bg-emerald-700 transition disabled:opacity-50">
+      {{ loading() ? 'Создание аккаунта...' : 'Зарегистрироваться' }}
+    </button>
+  </form>
+
+  <div class="text-center text-xs text-slate-500 pt-2 border-t border-slate-100">
+    Уже есть аккаунт?
+    <a routerLink="/login" class="font-bold text-primary hover:underline">Войти</a>
+  </div>
+</div>

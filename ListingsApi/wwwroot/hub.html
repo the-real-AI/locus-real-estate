@@ -37,18 +37,20 @@
         <span class="material-symbols-outlined text-primary text-3xl">school</span>
         <div class="flex flex-col">
           <span class="text-xl font-extrabold tracking-tight text-primary font-display leading-tight">Locus</span>
-          <span class="text-[11px] font-bold text-slate-500 leading-none">Education Hub</span>
+          <span class="text-[11px] font-bold text-slate-500 leading-none">Education Platform</span>
         </div>
       </a>
 
-      <nav class="hidden lg:flex items-center space-x-6 text-sm font-display font-medium">
+      <nav class="hidden xl:flex items-center space-x-5 text-xs font-display font-medium">
         <a href="index.html" class="text-slate-600 hover:text-primary transition-colors">Главная</a>
         <a href="catalog.html" class="text-slate-600 hover:text-primary transition-colors">Каталог</a>
-        <a href="efcore-practice.html" class="text-slate-600 hover:text-primary transition-colors">База EF Core (Урок 3)</a>
-        <a href="angular-practice.html" class="text-slate-600 hover:text-primary transition-colors">Angular Signals (Урок 4)</a>
-        <a href="solid-practice.html" class="text-slate-600 hover:text-primary transition-colors">SOLID Практикум</a>
-        <a href="css-practice.html" class="text-slate-600 hover:text-primary transition-colors">CSS Практика</a>
-        <a href="hub.html" class="text-primary font-bold border-b-2 border-primary py-1">Учебный Хаб</a>
+        <a href="lesson5-practice.html" class="text-slate-600 hover:text-primary transition-colors">Урок 5 (API)</a>
+        <a href="lesson6-practice.html" class="text-slate-600 hover:text-primary transition-colors">Урок 6 (Формы)</a>
+        <a href="lesson7-practice.html" class="text-slate-600 hover:text-primary transition-colors">Урок 7 (JWT)</a>
+        <a href="lesson8-practice.html" class="text-slate-600 hover:text-primary transition-colors">Урок 8 (Фото)</a>
+        <a href="lesson9-practice.html" class="text-slate-600 hover:text-primary transition-colors">Урок 9 (Тесты)</a>
+        <a href="csharp-collections.html" class="text-slate-600 hover:text-primary transition-colors">Коллекции C#</a>
+        <a href="hub.html" class="text-primary font-bold border-b-2 border-primary py-1">Хаб курса</a>
       </nav>
 
       <div class="flex items-center space-x-3">
@@ -74,7 +76,7 @@
           Полная программа веб-разработки и чистой архитектуры
         </h1>
         <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
-          Все уроки практического курса — от верстки страницы квартиры на HTML/CSS/JS до REST API на .NET 10, базы данных SQLite через EF Core, фронтенда на Angular Signals и проектирования по принципам SOLID.
+          Все уроки практического курса — от верстки страницы квартиры на HTML/CSS/JS до REST API на .NET 10, базы данных SQLite через EF Core, фронтенда на Angular Signals, JWT авторизации, пагинации, слоёв архитектуры, xUnit тестов и проектирования по принципам SOLID.
         </p>
       </div>
     </section>
@@ -88,159 +90,243 @@
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
-        <!-- КАРТОЧКА: STITCH DESIGN PLATFORM -->
-        <div class="bg-gradient-to-br from-blue-50 to-indigo-50/50 rounded-3xl p-6 border-2 border-primary/30 shadow-xs hover:border-primary transition-all flex flex-col justify-between space-y-4 md:col-span-2 lg:col-span-3">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="space-y-3">
-              <div class="flex items-center gap-2">
-                <div class="w-12 h-12 rounded-2xl bg-primary text-white flex items-center justify-center shadow-sm">
-                  <span class="material-symbols-outlined text-2xl">auto_awesome</span>
-                </div>
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-secondary text-white">
-                  Новый дизайн-пакет · 10 модулей
-                </div>
-              </div>
-              <h3 class="text-xl font-bold font-display text-slate-900">Stitch Design Platform: Экраны 1-9 & UI Kit</h3>
-              <p class="text-xs text-slate-600 leading-relaxed max-w-3xl">
-                Импортирован архив <code class="text-primary font-bold">stitch_locus_real_estate_platform (1).zip</code>: Каталог (1), Кабинет собственника (2), Редактор объекта (3), Центр уведомлений (4), Управление объектами (5), Витрина Ташкента (6), Детали квартиры (7), Мастер подачи объявления (8), Флагманская платформа (9) и компонентный UI Kit.
-              </p>
+        <!-- УРОК 9: АРХИТЕКТУРА И ТЕСТЫ -->
+        <div class="bg-gradient-to-br from-blue-50 to-indigo-50/50 rounded-3xl p-6 border-2 border-primary/40 shadow-xs hover:border-primary transition-all flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-primary font-bold text-xs">
+                <span class="material-symbols-outlined text-sm">verified</span>
+                Урок 9 (Финальный)
+              </span>
+              <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">12 тестов онлайн</span>
             </div>
-            <div class="flex flex-col sm:flex-row gap-2 shrink-0">
-              <a href="stitch-gallery.html" class="bg-primary hover:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
-                <span>Галерея экранов (1-9)</span>
-                <span class="material-symbols-outlined text-sm">open_in_new</span>
-              </a>
-              <a href="stitch/locus_ui_kit/code.html" target="_blank" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold px-4 py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
-                <span>UI Kit компонентов</span>
-                <span class="material-symbols-outlined text-sm">palette</span>
-              </a>
-            </div>
+            <h3 class="text-xl font-bold font-display text-slate-900">Архитектура и автоматические тесты</h3>
+            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Выделение интерфейса <code class="font-mono text-primary">IPhotoStorage</code>, валидация настроек <code class="font-mono text-primary">ValidateOnStart</code>, единая обработка ошибок <code class="font-mono text-primary">GlobalExceptionHandler</code>, xUnit и Vitest тесты.
+            </p>
+          </div>
+          <div class="pt-2 border-t border-blue-100/60">
+            <a href="lesson9-practice.html" class="w-full bg-primary text-white font-bold text-xs py-2.5 px-4 rounded-xl flex items-center justify-center space-x-1.5 shadow-xs hover:bg-blue-700 transition">
+              <span>Открыть стенд Урока 9</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </a>
           </div>
         </div>
 
-        <!-- КАРТОЧКА 1: SOLID -->
-        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs hover:border-primary/50 transition-all flex flex-col justify-between space-y-4">
+        <!-- УРОК 8: СТРАНИЦЫ И ФОТО -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs hover:border-amber-500 transition-all flex flex-col justify-between space-y-4">
           <div class="space-y-3">
-            <div class="w-12 h-12 rounded-2xl bg-blue-100 text-primary flex items-center justify-center">
-              <span class="material-symbols-outlined text-2xl">verified</span>
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">
+                <span class="material-symbols-outlined text-sm">collections</span>
+                Урок 8
+              </span>
+              <span class="text-xs font-semibold text-slate-400">Skip / Take</span>
             </div>
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
-              5 новых файлов · Практикум
-            </div>
-            <h3 class="text-lg font-bold font-display text-slate-900">SOLID: Пять принципов проектирования</h3>
-            <p class="text-xs text-slate-500 leading-relaxed">
-              Интерактивный тренажер по материалам <code class="text-primary">SOLIDnew.pptx</code> и <code class="text-primary">SOLID_Задания.docx</code>. Рефакторинг S1–D2, разбор 5 нарушений в OrderProcessor (T1) и калькулятор ипотеки с нуля (T2).
+            <h3 class="text-xl font-bold font-display text-slate-900">Пагинация (по 6 шт.) и фото</h3>
+            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Постраничный вывод по формуле <code class="font-mono text-amber-700">Skip=(Page-1)*6</code>, сортировка по цене (<code class="font-mono">price_asc</code>, <code class="font-mono">price_desc</code>), и загрузка фотографий автором с лимитом до 5 МБ.
             </p>
           </div>
-          <a href="solid-practice.html" class="w-full bg-primary hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
-            <span>Открыть тренажер SOLID</span>
-            <span class="material-symbols-outlined text-sm">arrow_forward</span>
-          </a>
+          <div class="pt-2 border-t border-slate-100">
+            <a href="lesson8-practice.html" class="w-full bg-amber-600 text-white font-bold text-xs py-2.5 px-4 rounded-xl flex items-center justify-center space-x-1.5 shadow-xs hover:bg-amber-700 transition">
+              <span>Открыть стенд Урока 8</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </a>
+          </div>
         </div>
 
-        <!-- КАРТОЧКА 2: EF Core (Урок 3) -->
-        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs hover:border-emerald-500/50 transition-all flex flex-col justify-between space-y-4">
+        <!-- УРОК 7: АУТЕНТИФИКАЦИЯ И JWT -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs hover:border-cyan-500 transition-all flex flex-col justify-between space-y-4">
           <div class="space-y-3">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
-              <span class="material-symbols-outlined text-2xl">database</span>
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-100 text-cyan-800 font-bold text-xs">
+                <span class="material-symbols-outlined text-sm">vpn_key</span>
+                Урок 7
+              </span>
+              <span class="text-xs font-semibold text-slate-400">JWT + PBKDF2</span>
             </div>
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
-              Урок 3 EF Core · Новый файл
-            </div>
-            <h3 class="text-lg font-bold font-display text-slate-900">EF Core 10, База SQLite & LINQ</h3>
-            <p class="text-xs text-slate-500 leading-relaxed">
-              Интерактивная панель по <code class="text-emerald-700">Урок_3_Практика_EF_Core.docx</code>. Две связанные таблицы Districts и Listings, LINQ-построитель, трансляция в SQL, миграции и CRUD районов.
+            <h3 class="text-xl font-bold font-display text-slate-900">Аутентификация и JWT токены</h3>
+            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Хеширование паролей, выдача JWT токенов, аутентификация в Angular через интерсептор с Bearer-токеном, и проверка авторства объекта (<code class="font-mono text-cyan-700">OwnerId</code>).
             </p>
           </div>
-          <a href="efcore-practice.html" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
-            <span>Открыть панель EF Core</span>
-            <span class="material-symbols-outlined text-sm">arrow_forward</span>
-          </a>
+          <div class="pt-2 border-t border-slate-100">
+            <a href="lesson7-practice.html" class="w-full bg-cyan-700 text-white font-bold text-xs py-2.5 px-4 rounded-xl flex items-center justify-center space-x-1.5 shadow-xs hover:bg-cyan-800 transition">
+              <span>Открыть стенд Урока 7</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </a>
+          </div>
         </div>
 
-        <!-- КАРТОЧКА 3: Angular Signals (Урок 4) -->
-        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs hover:border-rose-500/50 transition-all flex flex-col justify-between space-y-4">
+        <!-- УРОК 6: ФОРМЫ И ВАЛИДАЦИЯ -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs hover:border-indigo-500 transition-all flex flex-col justify-between space-y-4">
           <div class="space-y-3">
-            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center">
-              <span class="material-symbols-outlined text-2xl">deployed_code</span>
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 font-bold text-xs">
+                <span class="material-symbols-outlined text-sm">checklist</span>
+                Урок 6
+              </span>
+              <span class="text-xs font-semibold text-slate-400">FluentValidation</span>
             </div>
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">
-              Урок 4 Angular · Реактивность
-            </div>
-            <h3 class="text-lg font-bold font-display text-slate-900">Angular 22 & Реактивные Сигналы</h3>
-            <p class="text-xs text-slate-500 leading-relaxed">
-              Интерактивный стенд компонентов по <code class="text-rose-700">Урок_4_Практика_Angular.docx</code>. Архитектура ListingCard, ListingList, ListingFilter, ListingDetails с реактивным графом Сигналов.
+            <h3 class="text-xl font-bold font-display text-slate-900">Формы и ProblemDetails (RFC 7807)</h3>
+            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Валидация DTO контрактов, отказ от ручных if-проверок, сериализация ключей ошибок в <code class="font-mono text-indigo-600">camelCase</code> и реактивная привязка ошибок под полями.
             </p>
           </div>
-          <a href="angular-practice.html" class="w-full bg-rose-700 hover:bg-rose-800 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
-            <span>Открыть витрину Angular</span>
-            <span class="material-symbols-outlined text-sm">arrow_forward</span>
-          </a>
+          <div class="pt-2 border-t border-slate-100">
+            <a href="lesson6-practice.html" class="w-full bg-indigo-600 text-white font-bold text-xs py-2.5 px-4 rounded-xl flex items-center justify-center space-x-1.5 shadow-xs hover:bg-indigo-700 transition">
+              <span>Открыть стенд Урока 6</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </a>
+          </div>
         </div>
 
-        <!-- КАРТОЧКА 4: CSS Практика (Урок 2) -->
-        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs hover:border-indigo-500/50 transition-all flex flex-col justify-between space-y-4">
+        <!-- УРОК 5: ANGULAR + API -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs hover:border-red-500 transition-all flex flex-col justify-between space-y-4">
           <div class="space-y-3">
-            <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
-              <span class="material-symbols-outlined text-2xl">palette</span>
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-100 text-red-800 font-bold text-xs">
+                <span class="material-symbols-outlined text-sm">bolt</span>
+                Урок 5
+              </span>
+              <span class="text-xs font-semibold text-slate-400">httpResource</span>
             </div>
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800">
-              Урок CSS · Базовый дизайн
-            </div>
-            <h3 class="text-lg font-bold font-display text-slate-900">CSS с нуля: Оформление объявления</h3>
-            <p class="text-xs text-slate-500 leading-relaxed">
-              Практика по верстке карточки квартиры: блочная модель <code class="text-indigo-600">border-box</code>, flex-меню, сетка характеристик, таблица цен и адаптивная форма связи.
+            <h3 class="text-xl font-bold font-display text-slate-900">Angular + API: сервис и состояния</h3>
+            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Клиентский роутер, сервис <code class="font-mono text-red-600">ListingApi</code>, обработка состояний загрузки, ошибки сервера и пустого списка, удаление с возвратом на каталог.
             </p>
           </div>
-          <a href="css-practice.html" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
-            <span>Открыть практику CSS</span>
-            <span class="material-symbols-outlined text-sm">arrow_forward</span>
-          </a>
+          <div class="pt-2 border-t border-slate-100">
+            <a href="lesson5-practice.html" class="w-full bg-red-600 text-white font-bold text-xs py-2.5 px-4 rounded-xl flex items-center justify-center space-x-1.5 shadow-xs hover:bg-red-700 transition">
+              <span>Открыть стенд Урока 5</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </a>
+          </div>
         </div>
 
-        <!-- КАРТОЧКА 5: Каталог платформы Locus -->
-        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs hover:border-slate-400 transition-all flex flex-col justify-between space-y-4">
+        <!-- ЛЕКЦИЯ 5: КОЛЛЕКЦИИ C# -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs hover:border-purple-500 transition-all flex flex-col justify-between space-y-4">
           <div class="space-y-3">
-            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center">
-              <span class="material-symbols-outlined text-2xl">storefront</span>
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-800 font-bold text-xs">
+                <span class="material-symbols-outlined text-sm">speed</span>
+                Продвинутый C#
+              </span>
+              <span class="text-xs font-semibold text-slate-400">O(1) vs O(N)</span>
             </div>
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
-              Основной портал
-            </div>
-            <h3 class="text-lg font-bold font-display text-slate-900">Каталог недвижимости Locus</h3>
-            <p class="text-xs text-slate-500 leading-relaxed">
-              Полноценная витрина объявлений о недвижимости в Ташкенте с живым поиском, фильтрацией по районам и ценам, модальным окном создания и карточками объектов.
+            <h3 class="text-xl font-bold font-display text-slate-900">Коллекции и структуры данных C#</h3>
+            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Бенчмарк скорости: почему <code class="font-mono text-purple-600">HashSet&lt;T&gt;</code> и <code class="font-mono text-purple-600">Dictionary</code> находят элемент за 1 шаг среди 1 000 000 записей, в отличие от <code class="font-mono">List&lt;T&gt;</code>.
             </p>
           </div>
-          <a href="catalog.html" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
-            <span>Перейти в каталог</span>
-            <span class="material-symbols-outlined text-sm">arrow_forward</span>
-          </a>
+          <div class="pt-2 border-t border-slate-100">
+            <a href="csharp-collections.html" class="w-full bg-purple-700 text-white font-bold text-xs py-2.5 px-4 rounded-xl flex items-center justify-center space-x-1.5 shadow-xs hover:bg-purple-800 transition">
+              <span>Открыть стенд коллекций C#</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </a>
+          </div>
         </div>
 
-        <!-- КАРТОЧКА 6: Документация API -->
-        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs hover:border-teal-500/50 transition-all flex flex-col justify-between space-y-4">
+        <!-- КАРТОЧКА: УРОК 4 ANGULAR SIGNALS -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs hover:border-red-400 transition-all flex flex-col justify-between space-y-4">
           <div class="space-y-3">
-            <div class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-800 flex items-center justify-center">
-              <span class="material-symbols-outlined text-2xl">integration_instructions</span>
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-100 text-primary font-bold text-xs">
+                <span class="material-symbols-outlined text-sm">code</span>
+                Урок 4
+              </span>
+              <span class="text-xs font-semibold text-slate-400">Реактивность</span>
             </div>
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-800">
-              Бэкенд C# .NET 10
-            </div>
-            <h3 class="text-lg font-bold font-display text-slate-900">Swagger UI & OpenAPI Спецификация</h3>
-            <p class="text-xs text-slate-500 leading-relaxed">
-              Русифицированная интерактивная документация REST API с поддержкой GET, POST, PUT, PATCH цены, DELETE, пагинации, сортировки и эндпоинтов районов.
+            <h3 class="text-xl font-bold font-display text-slate-900">Angular 19+ и сигналы</h3>
+            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Карточка, список, фильтры и модальные детали на чистых сигналах (<code class="font-mono text-red-600">signal</code>, <code class="font-mono text-red-600">computed</code>).
             </p>
           </div>
-          <a href="/swagger" target="_blank" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
-            <span>Открыть Swagger API</span>
-            <span class="material-symbols-outlined text-sm">open_in_new</span>
-          </a>
+          <div class="pt-2 border-t border-slate-100">
+            <a href="angular-practice.html" class="w-full bg-slate-900 text-white font-bold text-xs py-2.5 px-4 rounded-xl flex items-center justify-center space-x-1.5 shadow-xs hover:bg-black transition">
+              <span>Открыть практикум</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- КАРТОЧКА: УРОК 3 EF CORE -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs hover:border-blue-400 transition-all flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-primary font-bold text-xs">
+                <span class="material-symbols-outlined text-sm">database</span>
+                Урок 3
+              </span>
+              <span class="text-xs font-semibold text-slate-400">SQLite + LINQ</span>
+            </div>
+            <h3 class="text-xl font-bold font-display text-slate-900">База данных EF Core 10</h3>
+            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Таблицы объявлений и районов, миграции, асинхронные репозитории и LINQ-запросы к базе данных.
+            </p>
+          </div>
+          <div class="pt-2 border-t border-slate-100">
+            <a href="efcore-practice.html" class="w-full bg-slate-900 text-white font-bold text-xs py-2.5 px-4 rounded-xl flex items-center justify-center space-x-1.5 shadow-xs hover:bg-black transition">
+              <span>Открыть практикум</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- КАРТОЧКА: SOLID ПРАКТИКУМ -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs hover:border-emerald-400 transition-all flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs">
+                <span class="material-symbols-outlined text-sm">architecture</span>
+                Архитектура
+              </span>
+              <span class="text-xs font-semibold text-slate-400">5 принципов</span>
+            </div>
+            <h3 class="text-xl font-bold font-display text-slate-900">SOLID Принципы и тесты</h3>
+            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Интерактивный разбор SRP, OCP, LSP, ISP, DIP с тестами и примерами кода на C#.
+            </p>
+          </div>
+          <div class="pt-2 border-t border-slate-100">
+            <a href="solid-practice.html" class="w-full bg-slate-900 text-white font-bold text-xs py-2.5 px-4 rounded-xl flex items-center justify-center space-x-1.5 shadow-xs hover:bg-black transition">
+              <span>Открыть практикум</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </a>
+          </div>
         </div>
 
       </div>
     </section>
 
+    <!-- ССЫЛКИ НА СТРАНИЦЫ ПЛАТФОРМЫ -->
+    <section class="bg-white rounded-3xl border border-slate-200 p-8 shadow-xs space-y-4">
+      <h3 class="text-lg font-bold font-display text-slate-900">Быстрый доступ к страницам портала Locus</h3>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-semibold">
+        <a href="catalog.html" class="p-3 bg-slate-50 rounded-xl hover:bg-primary hover:text-white transition text-center">
+          🏙️ Каталог квартир (Пагинация 6 шт.)
+        </a>
+        <a href="listing.html?id=1" class="p-3 bg-slate-50 rounded-xl hover:bg-primary hover:text-white transition text-center">
+          📄 Детали квартиры #1 (Фото и автор)
+        </a>
+        <a href="stitch-gallery.html" class="p-3 bg-slate-50 rounded-xl hover:bg-primary hover:text-white transition text-center">
+          🎨 Stitch Галерея (1–9 экраны)
+        </a>
+        <a href="admin.html" class="p-3 bg-slate-50 rounded-xl hover:bg-primary hover:text-white transition text-center">
+          ⚙️ Админ-панель (Порт 5001)
+        </a>
+      </div>
+    </section>
+
   </main>
+
+  <!-- ПОДВАЛ -->
+  <footer class="mt-16 border-t border-slate-200 bg-white py-8 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4">
+      Locus Real Estate Platform & Education Hub · C# .NET 10, EF Core, Angular Signals
+    </div>
+  </footer>
+
 </body>
 </html>

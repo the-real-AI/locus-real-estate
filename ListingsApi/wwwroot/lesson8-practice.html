@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Урок 8: Страницы и фотографии | Locus Education</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#d97706", // Теплый янтарный цвет
+            "secondary": "#059669",
+            "surface": "#faf8ff",
+            "on-surface": "#171b26"
+          },
+          fontFamily: {
+            "display": ["Plus Jakarta Sans", "sans-serif"],
+            "body": ["Inter", "sans-serif"],
+            "code": ["Fira Code", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-[#faf8ff] text-[#171b26] antialiased font-body pb-20">
+
+  <!-- ШАПКА -->
+  <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <a href="index.html" class="flex items-center space-x-2 text-decoration-none">
+          <span class="text-2xl font-black text-primary font-display">Locus</span>
+          <span class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Урок 8</span>
+        </a>
+      </div>
+      <nav class="hidden md:flex items-center space-x-6 text-sm font-semibold">
+        <a href="lesson7-practice.html" class="text-slate-600 hover:text-primary transition">← Урок 7 (JWT)</a>
+        <a href="catalog.html" class="text-slate-600 hover:text-primary transition">Каталог</a>
+        <a href="hub.html" class="text-slate-600 hover:text-primary transition">Учебный Хаб</a>
+        <a href="lesson9-practice.html" class="text-slate-600 hover:text-primary transition">Урок 9 (Тесты) →</a>
+      </nav>
+      <a href="catalog.html" class="bg-primary text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-xs hover:bg-amber-700 transition">
+        <span>Перейти к каталогу с пагинацией</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 mt-8 space-y-10">
+
+    <!-- HERO -->
+    <div class="bg-gradient-to-r from-amber-950 via-slate-900 to-slate-950 text-white rounded-3xl p-8 sm:p-10 shadow-lg relative overflow-hidden">
+      <div class="max-w-3xl space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/30 text-xs font-semibold text-amber-200">
+          <span class="material-symbols-outlined text-sm">collections</span>
+          Pagination (Skip/Take), Sorting & Photo Uploads
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold font-display leading-tight">
+          Урок 8. Страницы и фотографии: пошаговая инструкция
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+          Две ключевые задачи: отображение каталога страницами по <strong>6 объявлений</strong> с кнопками «Назад»/«Вперёд» и сортировкой по цене, и безопасная загрузка фотографий автором через <code class="text-amber-300 font-mono">POST /api/listings/:id/photo</code> с валидацией размера до 5 МБ и формата (.jpg, .png, .webp).
+        </p>
+      </div>
+    </div>
+
+    <!-- ТАБЛИЦА ФОРМУЛЫ ПАГИНАЦИИ -->
+    <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-primary">Математика LINQ Skip & Take</span>
+          <h2 class="text-xl font-bold font-display text-slate-900 mt-1">Формула пагинации по 6 объявлений</h2>
+        </div>
+        <div class="text-xs bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-xl font-bold">
+          Пропустить = (Page − 1) × PageSize
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-50 text-slate-600 font-bold uppercase">
+            <tr>
+              <th class="p-3 rounded-l-xl">Страница (Page)</th>
+              <th class="p-3">Размер (PageSize)</th>
+              <th class="p-3">Пропустить (Skip)</th>
+              <th class="p-3">Взять (Take)</th>
+              <th class="p-3 rounded-r-xl">Объявления</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 font-mono">
+            <tr>
+              <td class="p-3 font-bold text-amber-700">1</td>
+              <td class="p-3">6</td>
+              <td class="p-3">0</td>
+              <td class="p-3">6</td>
+              <td class="p-3 font-sans text-slate-700">1–6 (первая страница)</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-bold text-amber-700">2</td>
+              <td class="p-3">6</td>
+              <td class="p-3">6</td>
+              <td class="p-3">6</td>
+              <td class="p-3 font-sans text-slate-700">7–12 (вторая страница)</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-bold text-amber-700">3</td>
+              <td class="p-3">6</td>
+              <td class="p-3">12</td>
+              <td class="p-3">6</td>
+              <td class="p-3 font-sans text-slate-700">13–18 (третья страница)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ИНТЕРАКТИВНЫЙ СТЕНД: СОРТИРОВКА + ЗАГРУЗКА ФОТО -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+      <!-- Интерактивная пагинация и сортировка -->
+      <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-primary">Интерактивный фильтр и сортировка</span>
+            <select id="simSort" onchange="applySimPagination()" class="text-xs font-semibold rounded-xl border-slate-200 py-1.5 px-3">
+              <option value="new">Сначала новые</option>
+              <option value="price_asc">Цена: от дешевых</option>
+              <option value="price_desc">Цена: от дорогих</option>
+            </select>
+          </div>
+
+          <div id="pagedCardsGrid" class="grid grid-cols-2 gap-3 mt-4">
+            <!-- Заполняется JavaScript -->
+          </div>
+        </div>
+
+        <!-- Кнопки управления страницами -->
+        <div class="flex items-center justify-between border-t border-slate-100 pt-4">
+          <button id="simPrevBtn" onclick="changeSimPage(-1)" class="px-3.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold hover:bg-slate-50 transition">
+            ← Назад
+          </button>
+          <span id="simPageIndicator" class="text-xs font-bold text-slate-600 font-mono">
+            Страница 1 из 3
+          </span>
+          <button id="simNextBtn" onclick="changeSimPage(1)" class="px-3.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold hover:bg-slate-50 transition">
+            Вперёд →
+          </button>
+        </div>
+      </section>
+
+      <!-- Интерактивный валидатор PhotoRules -->
+      <section class="bg-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xs space-y-5 flex flex-col justify-between">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-amber-400">PhotoRules Инспектор</span>
+            <span class="text-xs font-mono bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded">Лимит 5 МБ</span>
+          </div>
+          <p class="text-xs text-slate-400">
+            Проверьте правила валидации загружаемых файлов в <code class="text-amber-300 font-mono">PhotoRules.Check(IFormFile)</code>. Допустимы только изображения <strong>.jpg, .jpeg, .png, .webp</strong>.
+          </p>
+        </div>
+
+        <!-- Дропзона проверки -->
+        <div class="border-2 border-dashed border-slate-700 rounded-2xl p-6 text-center space-y-3 bg-black/40">
+          <div class="text-3xl">📷</div>
+          <div class="text-xs text-slate-300 font-semibold">Выберите файл для проверки правил</div>
+          <input type="file" id="photoRuleInput" onchange="checkFileRules(this)" class="block mx-auto text-xs text-slate-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-600 file:text-white hover:file:bg-amber-700 cursor-pointer" />
+        </div>
+
+        <div id="ruleVerdictBox" class="p-4 rounded-xl text-xs font-mono bg-black/60 border border-slate-800 text-slate-300">
+          Ожидание выбора файла...
+        </div>
+
+        <div class="text-[11px] text-slate-400 border-t border-slate-800 pt-3">
+          📁 При успехе файл сохраняется в <code class="text-amber-300">wwwroot/uploads/{guid}.jpg</code>, а адрес возвращается в DTO ответа.
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <script>
+    const mockDb = [
+      { id: 1, title: "1-комн. студия Чиланзар", price: 32000, date: 1 },
+      { id: 2, title: "2-комн. рядом с метро", price: 48000, date: 2 },
+      { id: 3, title: "2-комн. улучшенная", price: 54000, date: 3 },
+      { id: 4, title: "3-комн. Юнусабад", price: 68000, date: 4 },
+      { id: 5, title: "3-комн. с ремонтом", price: 71000, date: 5 },
+      { id: 6, title: "4-комн. пентхаус", price: 120000, date: 6 },
+      { id: 7, title: "1-комн. Сергели", price: 29000, date: 7 },
+      { id: 8, title: "2-комн. Мирзо-Улугбек", price: 62000, date: 8 },
+      { id: 9, title: "3-комн. Яккасарай", price: 85000, date: 9 },
+      { id: 10, title: "2-комн. новостройка", price: 49000, date: 10 },
+      { id: 11, title: "3-комн. дуплекс", price: 95000, date: 11 },
+      { id: 12, title: "4-комн. центр города", price: 145000, date: 12 },
+    ];
+
+    let currentPage = 1;
+    const pageSize = 4; // для компактности стенда показываем по 4
+
+    function applySimPagination() {
+      const sort = document.getElementById("simSort").value;
+      let sorted = [...mockDb];
+
+      if (sort === "price_asc") sorted.sort((a,b) => a.price - b.price);
+      else if (sort === "price_desc") sorted.sort((a,b) => b.price - a.price);
+      else sorted.sort((a,b) => b.date - a.date);
+
+      const totalPages = Math.ceil(sorted.length / pageSize);
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const skip = (currentPage - 1) * pageSize;
+      const paged = sorted.slice(skip, skip + pageSize);
+
+      const grid = document.getElementById("pagedCardsGrid");
+      grid.innerHTML = paged.map(item => `
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div class="font-bold text-xs text-slate-800 line-clamp-1">${item.title}</div>
+          <div class="text-xs font-black text-emerald-600 mt-1">$${item.price.toLocaleString()}</div>
+          <div class="text-[10px] text-slate-400 mt-1">ID: #${item.id}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("simPageIndicator").textContent = `Страница ${currentPage} из ${totalPages}`;
+      document.getElementById("simPrevBtn").disabled = currentPage <= 1;
+      document.getElementById("simNextBtn").disabled = currentPage >= totalPages;
+    }
+
+    function changeSimPage(delta) {
+      currentPage += delta;
+      applySimPagination();
+    }
+
+    function checkFileRules(input) {
+      const box = document.getElementById("ruleVerdictBox");
+      if (!input.files || !input.files.length) return;
+      const file = input.files[0];
+
+      const maxBytes = 5 * 1024 * 1024;
+      const allowed = [".jpg", ".jpeg", ".png", ".webp"];
+      const ext = "." + file.name.split(".").pop().toLowerCase();
+
+      if (file.size === 0) {
+        box.className = "p-4 rounded-xl text-xs font-mono bg-red-950/80 border border-red-700 text-red-300";
+        box.innerHTML = `❌ <strong>Ошибка PhotoRules:</strong> Файл пустой (0 байт).`;
+        return;
+      }
+      if (file.size > maxBytes) {
+        box.className = "p-4 rounded-xl text-xs font-mono bg-red-950/80 border border-red-700 text-red-300";
+        box.innerHTML = `❌ <strong>Ошибка PhotoRules:</strong> Файл больше 5 МБ (${(file.size / 1024 / 1024).toFixed(2)} МБ).`;
+        return;
+      }
+      if (!allowed.includes(ext)) {
+        box.className = "p-4 rounded-xl text-xs font-mono bg-red-950/80 border border-red-700 text-red-300";
+        box.innerHTML = `❌ <strong>Ошибка PhotoRules:</strong> Только JPG, PNG или WEBP (получено: ${ext}).`;
+        return;
+      }
+
+      box.className = "p-4 rounded-xl text-xs font-mono bg-emerald-950/80 border border-emerald-700 text-emerald-300";
+      box.innerHTML = `✅ <strong>Успех:</strong> Файл "${file.name}" (${(file.size / 1024).toFixed(1)} КБ) полностью валиден! Будет сохранён как /uploads/${Math.random().toString(36).slice(2, 10)}${ext}.`;
+    }
+
+    applySimPagination();
+  </script>
+</body>
+</html>

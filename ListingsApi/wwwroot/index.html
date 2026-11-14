@@ -122,15 +122,17 @@
         </a>
 
         <!-- Desktop Navigation Cluster -->
-        <nav class="hidden lg:flex items-center gap-5 ml-2 text-sm font-display font-medium">
-          <a class="text-primary font-bold border-b-2 border-primary pb-1" href="index.html">Главная</a>
-          <a class="text-on-surface-variant hover:text-primary transition-colors pb-1" href="catalog.html">Каталог</a>
-          <a class="text-on-surface-variant hover:text-primary transition-colors pb-1" href="hub.html">Учебный Хаб</a>
-          <a class="text-on-surface-variant hover:text-primary transition-colors pb-1" href="efcore-practice.html">EF Core</a>
-          <a class="text-on-surface-variant hover:text-primary transition-colors pb-1" href="angular-practice.html">Angular</a>
-          <a class="text-on-surface-variant hover:text-primary transition-colors pb-1" href="solid-practice.html">SOLID</a>
-          <a class="text-on-surface-variant hover:text-primary transition-colors pb-1" href="/swagger" target="_blank">API Docs</a>
-        </nav>
+        <nav class="hidden xl:flex items-center space-x-4">
+        <a class="text-primary font-bold hover:text-primary transition-colors text-xs font-display border-b-2 border-primary py-1" href="index.html">Главная</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="catalog.html">Каталог (6 шт.)</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="lesson5-practice.html">Урок 5 (API)</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="lesson6-practice.html">Урок 6 (Формы)</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="lesson7-practice.html">Урок 7 (JWT)</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="lesson8-practice.html">Урок 8 (Фото)</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="lesson9-practice.html">Урок 9 (Тесты)</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="csharp-collections.html">Коллекции C#</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="hub.html">Хаб</a>
+      </nav>
       </div>
 
       <!-- Trailing Controls & User Center -->
@@ -161,6 +163,7 @@
         </a>
 
         <!-- Listing CTA Button (Emerald Green per Stitch Brand) -->
+        <div id="headerAuthContainer" class="flex items-center"></div>
         <button onclick="openCreateModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-secondary hover:bg-on-secondary-container text-on-secondary text-xs sm:text-sm font-bold shadow-sm shadow-secondary/30 transition-transform duration-100 active:scale-95">
           <span class="material-symbols-outlined text-base">add_circle</span>
           <span class="hidden sm:inline">Подать объявление</span>

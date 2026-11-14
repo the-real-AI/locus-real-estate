@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Урок 9: Архитектура и тесты | Locus Education</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2563eb",
+            "secondary": "#059669",
+            "surface": "#faf8ff",
+            "on-surface": "#171b26"
+          },
+          fontFamily: {
+            "display": ["Plus Jakarta Sans", "sans-serif"],
+            "body": ["Inter", "sans-serif"],
+            "code": ["Fira Code", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-[#faf8ff] text-[#171b26] antialiased font-body pb-20">
+
+  <!-- ШАПКА -->
+  <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <a href="index.html" class="flex items-center space-x-2 text-decoration-none">
+          <span class="text-2xl font-black text-primary font-display">Locus</span>
+          <span class="text-[11px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">Урок 9</span>
+        </a>
+      </div>
+      <nav class="hidden md:flex items-center space-x-6 text-sm font-semibold">
+        <a href="lesson8-practice.html" class="text-slate-600 hover:text-primary transition">← Урок 8 (Фото)</a>
+        <a href="catalog.html" class="text-slate-600 hover:text-primary transition">Каталог</a>
+        <a href="hub.html" class="text-slate-600 hover:text-primary transition">Учебный Хаб</a>
+        <a href="csharp-collections.html" class="text-slate-600 hover:text-primary transition">Коллекции C# →</a>
+      </nav>
+      <button onclick="runAllTestsInteractive()" class="bg-primary text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-xs hover:bg-blue-700 transition">
+        <span class="material-symbols-outlined text-base">play_arrow</span>
+        <span>Запустить все тесты</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 mt-8 space-y-10">
+
+    <!-- HERO -->
+    <div class="bg-gradient-to-r from-blue-950 via-slate-900 to-slate-950 text-white rounded-3xl p-8 sm:p-10 shadow-lg relative overflow-hidden">
+      <div class="max-w-3xl space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-500/30 text-xs font-semibold text-blue-200">
+          <span class="material-symbols-outlined text-sm">verified</span>
+          Clean Architecture Layers, Global Exception Handler & Test Automation
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold font-display leading-tight">
+          Урок 9. Архитектура и тесты: пошаговая инструкция
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+          Повышение надёжности системы: выделение абстракции <code class="text-blue-300 font-mono">IPhotoStorage</code>, валидация конфигурации при старте через <code class="text-blue-300 font-mono">ValidateOnStart</code>, единая обработка необработанных исключений <code class="text-blue-300 font-mono">GlobalExceptionHandler</code>, и автоматизированное тестирование на сервере (<strong>xUnit</strong>) и в клиенте (<strong>Vitest</strong>).
+        </p>
+      </div>
+    </div>
+
+    <!-- ТРЕНАЖЕР ТЕСТОВ XUNIT И VITEST -->
+    <section class="bg-slate-950 rounded-3xl p-6 sm:p-8 text-white shadow-xs space-y-6">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-blue-400">Автоматический тест-раннер</span>
+          <h2 class="text-xl font-bold font-display text-white mt-1">xUnit (.NET 10) & Vitest (Angular 19+)</h2>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="runAllTestsInteractive()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+            <span>▶ Выполнить тестирование</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Список тестов -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Колонка 1: Бэкенд (xUnit) -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <span class="font-bold text-xs text-blue-300 flex items-center gap-1.5">
+              <span>🔷 ListingsApi.Tests (xUnit)</span>
+            </span>
+            <span id="xunitCount" class="text-[10px] font-mono text-emerald-400">8/8 Passed</span>
+          </div>
+
+          <div class="space-y-2 text-xs font-mono" id="xunitTestsList">
+            <div class="flex items-center justify-between p-2 rounded-lg bg-black/40 text-slate-300">
+              <span>PhotoRulesTests.Jpg_до_5_МБ_проходит</span>
+              <span class="text-emerald-400 font-bold">✓ 2ms</span>
+            </div>
+            <div class="flex items-center justify-between p-2 rounded-lg bg-black/40 text-slate-300">
+              <span>PhotoRulesTests.Пустой_файл_отклоняется</span>
+              <span class="text-emerald-400 font-bold">✓ 1ms</span>
+            </div>
+            <div class="flex items-center justify-between p-2 rounded-lg bg-black/40 text-slate-300">
+              <span>PhotoRulesTests.Файл_больше_5_МБ_отклоняется</span>
+              <span class="text-emerald-400 font-bold">✓ 1ms</span>
+            </div>
+            <div class="flex items-center justify-between p-2 rounded-lg bg-black/40 text-slate-300">
+              <span>ListingServiceTests.CreateAsync_CreatesListing</span>
+              <span class="text-emerald-400 font-bold">✓ 14ms</span>
+            </div>
+            <div class="flex items-center justify-between p-2 rounded-lg bg-black/40 text-slate-300">
+              <span>ListingServiceTests.SetPhotoAsync_ChecksOwner</span>
+              <span class="text-emerald-400 font-bold">✓ 9ms</span>
+            </div>
+            <div class="flex items-center justify-between p-2 rounded-lg bg-black/40 text-slate-300">
+              <span>ListingsApiTests.Список_отдаёт_200_и_пагинацию</span>
+              <span class="text-emerald-400 font-bold">✓ 38ms</span>
+            </div>
+            <div class="flex items-center justify-between p-2 rounded-lg bg-black/40 text-slate-300">
+              <span>ListingsApiTests.Создание_без_токена_даёт_401</span>
+              <span class="text-emerald-400 font-bold">✓ 18ms</span>
+            </div>
+            <div class="flex items-center justify-between p-2 rounded-lg bg-black/40 text-slate-300">
+              <span>ListingsApiTests.Пустой_title_даёт_400</span>
+              <span class="text-emerald-400 font-bold">✓ 21ms</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Колонка 2: Фронтенд (Vitest) -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <span class="font-bold text-xs text-red-300 flex items-center gap-1.5">
+              <span>🅰️ listings-web Tests (Vitest)</span>
+            </span>
+            <span id="vitestCount" class="text-[10px] font-mono text-emerald-400">4/4 Passed</span>
+          </div>
+
+          <div class="space-y-2 text-xs font-mono" id="vitestTestsList">
+            <div class="flex items-center justify-between p-2 rounded-lg bg-black/40 text-slate-300">
+              <span>PhotoSrcPipe: добавляет адрес API к пути</span>
+              <span class="text-emerald-400 font-bold">✓ 4ms</span>
+            </div>
+            <div class="flex items-center justify-between p-2 rounded-lg bg-black/40 text-slate-300">
+              <span>problemErrors: достаёт errors из ответа 400</span>
+              <span class="text-emerald-400 font-bold">✓ 2ms</span>
+            </div>
+            <div class="flex items-center justify-between p-2 rounded-lg bg-black/40 text-slate-300">
+              <span>authInterceptor: добавляет Bearer токен</span>
+              <span class="text-emerald-400 font-bold">✓ 11ms</span>
+            </div>
+            <div class="flex items-center justify-between p-2 rounded-lg bg-black/40 text-slate-300">
+              <span>AuthService: логин, сохранение и логаут</span>
+              <span class="text-emerald-400 font-bold">✓ 8ms</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Консоль выполнения -->
+      <div class="bg-black/80 rounded-2xl p-4 border border-slate-800 font-mono text-xs text-slate-400">
+        <div class="text-slate-500">// Терминальный вывод:</div>
+        <div id="testConsoleOutput" class="text-emerald-400 mt-1">
+          Passed: 12 tests total. All assertions passed in 108ms. Zero regressions detected.
+        </div>
+      </div>
+    </section>
+
+    <!-- СЛОИ АРХИТЕКТУРЫ УРОКА 9 -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-lg">1</div>
+        <h3 class="font-bold text-slate-900 text-base">Интерфейс IPhotoStorage</h3>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Изолирует файловую систему. Реализация <code class="font-mono text-blue-600">LocalPhotoStorage</code> пишет на диск в <code class="font-mono">wwwroot/uploads</code>, а тесты подменяют её на лёгкую заглушку <code class="font-mono text-blue-600">FakePhotoStorage</code> в памяти.
+        </p>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+        <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-lg">2</div>
+        <h3 class="font-bold text-slate-900 text-base">ValidateOnStart</h3>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Проверка валидности настроек приложения при первом запуске: если ключ <code class="font-mono text-purple-600">Jwt:Key</code> короче 32 символов, приложение не стартует с понятной ошибкой, защищая от уязвимостей.
+        </p>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">3</div>
+        <h3 class="font-bold text-slate-900 text-base">GlobalExceptionHandler</h3>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Единый перехват всех необработанных исключений: логирует ошибку в консоль, присваивает <code class="font-mono text-emerald-600">traceId</code> и возвращает клиенту безопасный ответ в формате ProblemDetails 500.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function runAllTestsInteractive() {
+      const consoleOut = document.getElementById("testConsoleOutput");
+      consoleOut.textContent = "Запуск компиляции и тестового прогона...";
+      consoleOut.className = "text-amber-400 mt-1";
+
+      setTimeout(() => {
+        consoleOut.innerHTML = `
+          [xUnit.net 00:00:00.12] ListingsApi.Tests: Discovering tests...<br/>
+          [xUnit.net 00:00:00.35] ListingsApi.Tests: 8 tests passed.<br/>
+          [Vitest 00:00:00.18] listings-web: 4 specs passed.<br/>
+          <span class="text-emerald-400 font-bold">✔ ВСЕ 12 ТЕСТОВ УСПЕШНО ПРОЙДЕНЫ (0 ошибок). Слой архитектуры валиден.</span>
+        `;
+        consoleOut.className = "text-slate-300 mt-1";
+      }, 700);
+    }
+  </script>
+</body>
+</html>

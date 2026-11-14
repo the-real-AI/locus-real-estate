@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Урок 7: Аутентификация и JWT | Locus Education</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#0891b2", // Бирюзовый цвет безопасности
+            "secondary": "#059669",
+            "surface": "#faf8ff",
+            "on-surface": "#171b26"
+          },
+          fontFamily: {
+            "display": ["Plus Jakarta Sans", "sans-serif"],
+            "body": ["Inter", "sans-serif"],
+            "code": ["Fira Code", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-[#faf8ff] text-[#171b26] antialiased font-body pb-20">
+
+  <!-- ШАПКА -->
+  <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <a href="index.html" class="flex items-center space-x-2 text-decoration-none">
+          <span class="text-2xl font-black text-primary font-display">Locus</span>
+          <span class="text-[11px] font-bold bg-cyan-100 text-cyan-800 px-2 py-0.5 rounded-full">Урок 7</span>
+        </a>
+      </div>
+      <nav class="hidden md:flex items-center space-x-6 text-sm font-semibold">
+        <a href="lesson6-practice.html" class="text-slate-600 hover:text-primary transition">← Урок 6 (Формы)</a>
+        <a href="catalog.html" class="text-slate-600 hover:text-primary transition">Каталог</a>
+        <a href="hub.html" class="text-slate-600 hover:text-primary transition">Учебный Хаб</a>
+        <a href="lesson8-practice.html" class="text-slate-600 hover:text-primary transition">Урок 8 (Фото) →</a>
+      </nav>
+      <div class="flex items-center space-x-3">
+        <span id="headerUserStatus" class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl">
+          Гость (Не авторизован)
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 mt-8 space-y-10">
+
+    <!-- HERO -->
+    <div class="bg-gradient-to-r from-cyan-950 via-slate-900 to-slate-950 text-white rounded-3xl p-8 sm:p-10 shadow-lg relative overflow-hidden">
+      <div class="max-w-3xl space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-500/30 text-xs font-semibold text-cyan-200">
+          <span class="material-symbols-outlined text-sm">vpn_key</span>
+          JWT Authentication, PBKDF2 Hashing & Author Ownership
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold font-display leading-tight">
+          Урок 7. Аутентификация и JWT: пользователи, токены, права автора
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+          Таблица пользователей <code class="text-cyan-300 font-mono">User</code>, безопасное хеширование паролей через <code class="text-cyan-300 font-mono">IPasswordHasher&lt;User&gt;</code>, генерация и проверка токенов <code class="text-cyan-300 font-mono">JWT Bearer</code>, защита маршрутов создания и удаления, и валидация прав владения объявлением (<code class="text-cyan-300 font-mono">OwnerId</code>).
+        </p>
+      </div>
+    </div>
+
+    <!-- ТРЕНАЖЕР АВТОРИЗАЦИИ И JWT ДЕКОДЕРА -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+      <!-- Левая колонка: Вход и регистрация -->
+      <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-primary">Интерактивный клиент (AuthService)</span>
+          <div class="flex gap-2">
+            <button id="tabLogin" onclick="switchAuthTab('login')" class="px-3 py-1 rounded-lg text-xs font-bold bg-primary text-white">Вход</button>
+            <button id="tabRegister" onclick="switchAuthTab('register')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100">Регистрация</button>
+          </div>
+        </div>
+
+        <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Email пользователя</label>
+            <input type="email" id="authEmail" value="aziz@locus.uz" class="w-full rounded-xl border-slate-200 p-3 text-sm focus:ring-primary focus:border-primary" required />
+            <div class="text-[11px] text-slate-400 mt-1">Нормализуется на сервере: <code class="font-mono">email.Trim().ToLowerInvariant()</code></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Пароль (Password)</label>
+            <input type="password" id="authPassword" value="Secret123" class="w-full rounded-xl border-slate-200 p-3 text-sm focus:ring-primary focus:border-primary" required />
+            <div class="text-[11px] text-slate-400 mt-1">Хранение: только безопасный хеш (PasswordHash), пароль никогда не сохраняется в открытом виде.</div>
+          </div>
+
+          <div class="pt-2">
+            <button type="submit" id="authBtn" class="w-full bg-primary text-white text-sm font-bold py-3 rounded-xl shadow-xs hover:bg-cyan-700 transition">
+              Войти и получить токен
+            </button>
+          </div>
+        </form>
+
+        <div id="authAlert" class="hidden p-4 rounded-xl text-xs font-bold"></div>
+
+        <!-- Тестирование прав автора -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+          <div class="text-xs font-bold uppercase text-slate-700">Проверка прав автора (HTTP 403 vs 204)</div>
+          <p class="text-xs text-slate-500">
+            Попробуйте выполнить действие с объявлением #1 (Владелец: <strong>aziz&#64;locus.uz</strong>, ID 101):
+          </p>
+          <div class="flex gap-2">
+            <button onclick="testOwnerAction('edit')" class="px-3 py-1.5 bg-slate-800 text-white rounded-lg text-xs font-semibold hover:bg-black transition">
+              ✏️ Редактировать (PUT)
+            </button>
+            <button onclick="testOwnerAction('delete')" class="px-3 py-1.5 bg-red-600 text-white rounded-lg text-xs font-semibold hover:bg-red-700 transition">
+              🗑️ Удалить (DELETE)
+            </button>
+          </div>
+          <div id="ownerActionResult" class="text-xs font-mono p-2.5 rounded-lg bg-white border border-slate-200 hidden"></div>
+        </div>
+      </section>
+
+      <!-- Правая колонка: Декодер JWT в реальном времени -->
+      <section class="bg-slate-950 rounded-3xl p-6 sm:p-8 text-white shadow-xs space-y-4 flex flex-col justify-between">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">JWT Token & Claims Inspector</span>
+            <span id="jwtValidBadge" class="text-xs font-mono bg-cyan-900/60 text-cyan-300 border border-cyan-700 px-2 py-0.5 rounded">HMAC SHA256</span>
+          </div>
+          <p class="text-xs text-slate-400">
+            Клиентский <code class="text-cyan-300 font-mono">auth.interceptor.ts</code> автоматически добавляет заголовок <code class="text-emerald-400 font-mono">Authorization: Bearer &lt;token&gt;</code> ко всем запросам к API.
+          </p>
+        </div>
+
+        <!-- Расшифрованный токен -->
+        <div class="space-y-3 flex-1 font-mono text-xs">
+          <div>
+            <span class="text-red-400 font-bold">// 1. Header (Алгоритм и тип)</span>
+            <div class="bg-black/60 p-3 rounded-xl border border-red-500/30 text-red-300 mt-1">
+              {"alg": "HS256", "typ": "JWT"}
+            </div>
+          </div>
+
+          <div>
+            <span class="text-purple-400 font-bold">// 2. Payload (Claims: sub, email, exp, iss)</span>
+            <div id="jwtPayloadBox" class="bg-black/60 p-3 rounded-xl border border-purple-500/30 text-purple-300 mt-1 whitespace-pre-wrap">
+{
+  "sub": "101",
+  "email": "aziz@locus.uz",
+  "iss": "listings-api",
+  "aud": "listings-client",
+  "exp": 1799980000
+}
+            </div>
+          </div>
+
+          <div>
+            <span class="text-cyan-400 font-bold">// 3. Raw Token (Секрет хранится в user-secrets)</span>
+            <div id="jwtRawBox" class="bg-black/60 p-3 rounded-xl border border-cyan-500/30 text-cyan-300 mt-1 break-all text-[10px]">
+              eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDEiLCJlbWFpbCI6ImF6aXpAbG9jdXMudXoiLCJpc3MiOiJsaXN0aW5ncy1hcGkiLCJleHAiOjE3OTk5ODAwMDB9.xV79a_LocusSignatureToken
+            </div>
+          </div>
+        </div>
+
+        <div class="text-[11px] text-slate-400 border-t border-slate-800 pt-3">
+          🔒 На бэкенде метод расширения <code class="text-cyan-300 font-mono">user.GetUserId()</code> извлекает ID автора из клейма <code class="text-yellow-300">sub</code>.
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <script>
+    let currentAuthMode = "login";
+    let currentUser = { id: 101, email: "aziz@locus.uz" };
+
+    function switchAuthTab(mode) {
+      currentAuthMode = mode;
+      const bLogin = document.getElementById("tabLogin");
+      const bReg = document.getElementById("tabRegister");
+      const btn = document.getElementById("authBtn");
+
+      if (mode === "login") {
+        bLogin.className = "px-3 py-1 rounded-lg text-xs font-bold bg-primary text-white";
+        bReg.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100";
+        btn.textContent = "Войти и получить токен";
+      } else {
+        bReg.className = "px-3 py-1 rounded-lg text-xs font-bold bg-primary text-white";
+        bLogin.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100";
+        btn.textContent = "Зарегистрироваться и войти";
+      }
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("authPassword").value;
+      const alert = document.getElementById("authAlert");
+
+      if (pass.length < 8) {
+        alert.className = "p-4 rounded-xl text-xs font-bold bg-red-50 text-red-700 border border-red-200 block";
+        alert.textContent = "Ошибка: Пароль должен быть не короче 8 символов.";
+        return;
+      }
+
+      currentUser = { id: Math.floor(Math.random() * 800) + 100, email: email };
+
+      alert.className = "p-4 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 block";
+      alert.textContent = `Успешно! Авторизован как ${email} (ID: ${currentUser.id}). Выпущен JWT токен на 60 минут.`;
+
+      document.getElementById("headerUserStatus").textContent = `👤 ${email}`;
+      document.getElementById("headerUserStatus").className = "text-xs font-bold text-cyan-800 bg-cyan-100 px-3 py-1.5 rounded-xl";
+
+      // Обновить инспектор JWT
+      const payload = {
+        sub: currentUser.id.toString(),
+        email: currentUser.email,
+        iss: "listings-api",
+        aud: "listings-client",
+        exp: Math.floor(Date.now() / 1000) + 3600
+      };
+      document.getElementById("jwtPayloadBox").textContent = JSON.stringify(payload, null, 2);
+
+      const fakeToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9." +
+        btoa(JSON.stringify(payload)).replace(/=/g, "") +
+        ".signature_" + Math.random().toString(36).slice(2, 10);
+      document.getElementById("jwtRawBox").textContent = fakeToken;
+    }
+
+    function testOwnerAction(action) {
+      const resEl = document.getElementById("ownerActionResult");
+      resEl.classList.remove("hidden");
+
+      const listingOwnerId = 101; // ID владельца объявления #1
+      const isOwner = currentUser.id === listingOwnerId;
+
+      if (isOwner) {
+        resEl.className = "text-xs font-mono p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 block";
+        resEl.innerHTML = `✅ <strong>HTTP 204 NoContent</strong>: Действие "${action.toUpperCase()}" успешно выполнено! Вы являетесь автором объявления (OwnerId: ${listingOwnerId}).`;
+      } else {
+        resEl.className = "text-xs font-mono p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 block";
+        resEl.innerHTML = `🚫 <strong>HTTP 403 Forbidden</strong>: Отказано в доступе. Объявление создано пользователем #101, а ваш текущий ID: #${currentUser.id}. Вы можете управлять только своими объявлениями.`;
+      }
+    }
+  </script>
+</body>
+</html>

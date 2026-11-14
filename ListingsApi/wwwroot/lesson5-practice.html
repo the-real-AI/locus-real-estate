@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Урок 5: Angular + API: сервис, httpResource, маршруты | Locus Education</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#dd0031", // Фирменный цвет Angular
+            "angular-dark": "#c3002f",
+            "secondary": "#006c49",
+            "surface": "#faf8ff",
+            "on-surface": "#171b26"
+          },
+          fontFamily: {
+            "display": ["Plus Jakarta Sans", "sans-serif"],
+            "body": ["Inter", "sans-serif"],
+            "code": ["Fira Code", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-[#faf8ff] text-[#171b26] antialiased font-body pb-20">
+
+  <!-- ШАПКА -->
+  <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <a href="index.html" class="flex items-center space-x-2 text-decoration-none">
+          <span class="text-2xl font-black text-primary font-display">Locus</span>
+          <span class="text-[11px] font-bold bg-red-100 text-primary px-2 py-0.5 rounded-full">Урок 5</span>
+        </a>
+      </div>
+      <nav class="hidden md:flex items-center space-x-6 text-sm font-semibold">
+        <a href="catalog.html" class="text-slate-600 hover:text-primary transition">Каталог</a>
+        <a href="hub.html" class="text-slate-600 hover:text-primary transition">Учебный Хаб</a>
+        <a href="lesson6-practice.html" class="text-slate-600 hover:text-primary transition">Урок 6 (Формы) →</a>
+      </nav>
+      <a href="http://localhost:4200" target="_blank" class="bg-primary text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-xs hover:bg-red-700 transition">
+        <span class="material-symbols-outlined text-base">open_in_new</span>
+        <span>Открыть Angular Клиент</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 mt-8 space-y-10">
+
+    <!-- HERO -->
+    <div class="bg-gradient-to-r from-red-950 via-slate-900 to-slate-950 text-white rounded-3xl p-8 sm:p-10 shadow-lg relative overflow-hidden">
+      <div class="max-w-3xl space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/20 border border-red-500/30 text-xs font-semibold text-red-200">
+          <span class="material-symbols-outlined text-sm">bolt</span>
+          Angular 19+ & ASP.NET Core 10 Integration
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold font-display leading-tight">
+          Урок 5. Angular + API: сервис, httpResource, маршруты, состояния
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+          Соединение фронтенда с бэкендом: отказ от моков в коде, переход на сервис ListingApi, клиентские маршруты (<code class="text-red-300 font-mono">/</code>, <code class="text-red-300 font-mono">/listings/:id</code>, <code class="text-red-300 font-mono">**</code>), управление четырьмя состояниями интерфейса и перехват сетевых ошибок.
+        </p>
+      </div>
+    </div>
+
+    <!-- ИНТЕРАКТИВНЫЙ СИМУЛЯТОР СОСТОЯНИЙ И HTTP-РЕСУРСА -->
+    <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-primary">Интерактивный стенд Урока 5</span>
+        <h2 class="text-xl sm:text-2xl font-bold font-display text-slate-900">
+          Симулятор состояний Angular httpResource и обработки ошибок
+        </h2>
+        <p class="text-slate-500 text-xs sm:text-sm mt-1">
+          В Angular 19+ примитив <code class="bg-slate-100 text-red-600 px-1 py-0.5 rounded font-mono">httpResource</code> реактивно переключает состояния: <strong>Загрузка</strong>, <strong>Успех</strong>, <strong>Пусто</strong> и <strong>Ошибка</strong>. Проверьте реакцию интерфейса:
+        </p>
+      </div>
+
+      <!-- Кнопки симуляции -->
+      <div class="flex flex-wrap gap-2 pt-2">
+        <button onclick="setSimState('success')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-xs hover:bg-emerald-700 transition">
+          ✅ 1. Успех (Данные получены)
+        </button>
+        <button onclick="setSimState('loading')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-xs hover:bg-blue-700 transition">
+          ⏳ 2. Загрузка (Loading spinner)
+        </button>
+        <button onclick="setSimState('empty')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600 text-white shadow-xs hover:bg-amber-700 transition">
+          📭 3. Пустой список (Empty state)
+        </button>
+        <button onclick="setSimState('err0')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-red-600 text-white shadow-xs hover:bg-red-700 transition">
+          🔌 4. Ошибка 0 (Сервер недоступен)
+        </button>
+        <button onclick="setSimState('err404')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white shadow-xs hover:bg-purple-700 transition">
+          🔍 5. Ошибка 404 (Не найдено)
+        </button>
+        <button onclick="setSimState('err500')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-white shadow-xs hover:bg-black transition">
+          💥 6. Ошибка 500 (Сбой сервера)
+        </button>
+      </div>
+
+      <!-- Окно предпросмотра состояния -->
+      <div id="simWindow" class="border border-slate-200 rounded-2xl p-6 bg-slate-50 min-h-[220px] flex items-center justify-center">
+        <!-- Контент наполняется скриптом -->
+      </div>
+
+      <div class="bg-slate-900 text-slate-200 p-4 rounded-2xl text-xs font-mono overflow-x-auto">
+        <span class="text-slate-400">// Пайп ErrorMessagePipe (src/app/pipes/error-message.pipe.ts):</span><br/>
+        <span class="text-red-400">export function</span> <span class="text-yellow-300">errorMessage</span>(err: unknown): string {<br/>
+        &nbsp;&nbsp;<span class="text-purple-400">switch</span> (err.status) {<br/>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-blue-400">case 0</span>: <span class="text-emerald-400">'Сервер недоступен. Проверьте, что API запущен, и повторите.'</span>;<br/>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-blue-400">case 404</span>: <span class="text-emerald-400">'Объявление не найдено.'</span>;<br/>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-blue-400">case 500</span>: <span class="text-emerald-400">'Ошибка на сервере. Попробуйте позже.'</span>;<br/>
+        &nbsp;&nbsp;}<br/>
+        }
+      </div>
+    </section>
+
+    <!-- СХЕМА АРХИТЕКТУРЫ УРОКА 5 -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+        <div class="w-10 h-10 rounded-xl bg-red-100 text-primary flex items-center justify-center font-bold text-lg">1</div>
+        <h3 class="font-bold text-slate-900 text-base">ListingApi Service</h3>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Изолирует сетевые HTTP-запросы в <code class="font-mono text-red-600">services/listing-api.ts</code>. Компоненты страниц не знают деталей URL и параметров.
+        </p>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-lg">2</div>
+        <h3 class="font-bold text-slate-900 text-base">Роутинг и страницы</h3>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Три чистых маршрута: каталог <code class="font-mono text-blue-600">/</code>, карточка <code class="font-mono text-blue-600">/listings/:id</code> и страница 404 <code class="font-mono text-blue-600">**</code>.
+        </p>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-lg">3</div>
+        <h3 class="font-bold text-slate-900 text-base">Удаление и возврат</h3>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          При удалении объявления на странице деталей клиент вызывает DELETE и программно возвращает пользователя на каталог через <code class="font-mono text-emerald-600">router.navigate(['/'])</code>.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function setSimState(state) {
+      const box = document.getElementById("simWindow");
+      if (state === "loading") {
+        box.innerHTML = `
+          <div class="text-center space-y-3">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-primary border-t-transparent"></div>
+            <div class="text-sm font-semibold text-slate-600">Загрузка данных из API http://localhost:5000...</div>
+          </div>`;
+      } else if (state === "empty") {
+        box.innerHTML = `
+          <div class="text-center space-y-2 p-6 bg-white rounded-2xl border border-dashed border-slate-300 w-full">
+            <div class="text-3xl">📭</div>
+            <div class="font-bold text-slate-800">Пока нет объявлений</div>
+            <div class="text-xs text-slate-500">Список пуст. Вы можете добавить первое объявление через форму.</div>
+          </div>`;
+      } else if (state === "err0") {
+        box.innerHTML = `
+          <div class="w-full bg-red-50 border border-red-200 text-red-700 p-5 rounded-2xl flex items-center justify-between">
+            <div>
+              <div class="font-bold text-sm">⚠️ Ошибка статуса 0 (CORS / Сервер недоступен)</div>
+              <div class="text-xs mt-1">Сервер недоступен. Проверьте, что API запущен на порту 5000 и включен CORS для localhost:4200.</div>
+            </div>
+            <button onclick="setSimState('loading')" class="px-3 py-1.5 bg-red-600 text-white text-xs font-bold rounded-xl hover:bg-red-700 transition">
+              Повторить
+            </button>
+          </div>`;
+      } else if (state === "err404") {
+        box.innerHTML = `
+          <div class="w-full bg-purple-50 border border-purple-200 text-purple-800 p-5 rounded-2xl flex items-center justify-between">
+            <div>
+              <div class="font-bold text-sm">🔍 HTTP 404: Объявление не найдено</div>
+              <div class="text-xs mt-1">Объект с указанным ID был удален или никогда не существовал.</div>
+            </div>
+            <a href="catalog.html" class="px-3 py-1.5 bg-purple-700 text-white text-xs font-bold rounded-xl hover:bg-purple-800 transition">
+              К списку
+            </a>
+          </div>`;
+      } else if (state === "err500") {
+        box.innerHTML = `
+          <div class="w-full bg-slate-900 text-white p-5 rounded-2xl flex items-center justify-between">
+            <div>
+              <div class="font-bold text-sm text-red-400">💥 HTTP 500: Internal Server Error</div>
+              <div class="text-xs text-slate-300 mt-1">Ошибка на сервере. Сработал GlobalExceptionHandler, детали записаны в лог с traceId.</div>
+            </div>
+            <span class="text-xs bg-red-500/20 text-red-300 px-2.5 py-1 rounded-lg font-mono">traceId: #a98f1</span>
+          </div>`;
+      } else {
+        box.innerHTML = `
+          <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+              <div class="font-bold text-sm text-slate-900">2-комн. рядом с метро Чиланзар</div>
+              <div class="text-xs text-emerald-600 font-extrabold mt-1">$48,000</div>
+              <div class="text-xs text-slate-400 mt-1">📍 Район: Чиланзар · 2 комн.</div>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+              <div class="font-bold text-sm text-slate-900">3-комн. с ремонтом в Юнусабаде</div>
+              <div class="text-xs text-emerald-600 font-extrabold mt-1">$71,000</div>
+              <div class="text-xs text-slate-400 mt-1">📍 Район: Юнусабад · 3 комн.</div>
+            </div>
+          </div>`;
+      }
+    }
+    setSimState('success');
+  </script>
+</body>
+</html>

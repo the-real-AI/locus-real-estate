@@ -159,6 +159,24 @@ let activeRooms    = "all";
 let activeMaxPrice = null;
 let searchQuery    = "";
 let sortMode       = "";
+let catalogCurrentPage = 1;
+const catalogPageSize = 6; // Ровно 6 объявлений на страницу по Уроку 8
+
+// ===== JWT Авторизация и Пользователи (Урок 7) =====
+let currentJwtToken = localStorage.getItem("locus_jwt_token");
+let currentAuthUser = null;
+try {
+  currentAuthUser = JSON.parse(localStorage.getItem("locus_auth_user"));
+} catch {}
+
+function isUserLoggedIn() {
+  return !!currentJwtToken;
+}
+
+function getCurrentUserId() {
+  return currentAuthUser?.id ? String(currentAuthUser.id) : null;
+}
+
 
 // Извлечение прямой ссылки из поиска Яндекс / Google Картинок
 function sanitizeImageUrl(url) {
@@ -434,10 +452,65 @@ function renderCatalog() {
         <p class="font-bold font-display">${activeDistrict === "mine" ? "У вас пока нет опубликованных объявлений." : "Объявлений по заданным критериям не найдено."}</p>
         <p class="text-xs text-outline mt-1">Попробуйте выбрать другой район или <button onclick="resetAllFilters()" class="text-primary underline font-bold cursor-pointer">сбросить фильтры</button></p>
       </div>`;
+    const pEl = document.getElementById("catalogPagination");
+    if (pEl) pEl.innerHTML = "";
     return;
   }
 
-  listingsGrid.innerHTML = filtered.map(item => renderCard(item)).join("");
+  // Пагинация по 6 шт. на страницу (Урок 8)
+  const totalFiltered = filtered.length;
+  const totalPages = Math.ceil(totalFiltered / catalogPageSize) || 1;
+  if (catalogCurrentPage > totalPages) catalogCurrentPage = totalPages;
+  if (catalogCurrentPage < 1) catalogCurrentPage = 1;
+
+  const startIndex = (catalogCurrentPage - 1) * catalogPageSize;
+  const pageItems = filtered.slice(startIndex, startIndex + catalogPageSize);
+
+  listingsGrid.innerHTML = pageItems.map(item => renderCard(item)).join("");
+  renderCatalogPagination(totalFiltered, totalPages, startIndex, pageItems.length);
+}
+
+function renderCatalogPagination(total, totalPages, startIdx, count) {
+  let pagEl = document.getElementById("catalogPagination");
+  if (!pagEl && listingsGrid) {
+    pagEl = document.createElement("div");
+    pagEl.id = "catalogPagination";
+    pagEl.className = "col-span-full flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-slate-200 mt-6";
+    listingsGrid.parentNode.appendChild(pagEl);
+  }
+  if (!pagEl) return;
+
+  const fromNum = total > 0 ? startIdx + 1 : 0;
+  const toNum = startIdx + count;
+
+  let buttonsHtml = '';
+  if (totalPages > 1) {
+    buttonsHtml += `<button onclick="goToCatalogPage(${catalogCurrentPage - 1})" ${catalogCurrentPage <= 1 ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 transition">← Назад</button>`;
+
+    for (let p = 1; p <= totalPages; p++) {
+      const isActive = p === catalogCurrentPage;
+      buttonsHtml += `<button onclick="goToCatalogPage(${p})" class="w-8 h-8 rounded-xl text-xs font-bold transition ${isActive ? 'bg-primary text-white shadow-xs' : 'border border-slate-200 hover:bg-slate-50 text-slate-700'}">${p}</button>`;
+    }
+
+    buttonsHtml += `<button onclick="goToCatalogPage(${catalogCurrentPage + 1})" ${catalogCurrentPage >= totalPages ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 transition">Вперёд →</button>`;
+  }
+
+  pagEl.innerHTML = `
+    <div class="text-xs text-slate-500 font-medium">
+      Показано <strong>${fromNum}–${toNum}</strong> из <strong>${total}</strong> объектов (по 6 на странице)
+    </div>
+    <div class="flex items-center gap-1.5">
+      ${buttonsHtml}
+    </div>
+  `;
+}
+
+function goToCatalogPage(p) {
+  catalogCurrentPage = p;
+  renderCatalog();
+  if (listingsGrid) {
+    listingsGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 
 
@@ -1117,6 +1190,7 @@ async function init() {
   renderFeatured(); // Только на главной (если есть #featuredGrid)
   initListingPage(); // Только на странице listing.html (если есть #listingPageContainer)
   initStitchCalculator(); // Калькулятор м² на главной
+  initAuthHeader(); // Урок 7: JWT-кнопка «Войти / Регистрация» в шапке
 
   // Обработка ссылок на Swagger на GitHub Pages
   if (window.location.hostname.includes("github.io")) {
@@ -1133,3 +1207,160 @@ init();
 
 
 
+
+// ===== 14. Интеграция JWT Аутентификации (Урок 7) =====
+function initAuthHeader() {
+  const navBlocks = document.querySelectorAll("header nav");
+  const authHeaderBlocks = document.querySelectorAll("header .flex.items-center.gap-2, header .flex.items-center.space-x-3");
+
+  const authHtml = currentJwtToken && currentAuthUser ? `
+    <div class="flex items-center gap-2">
+      <span class="text-xs font-bold text-slate-700 bg-slate-100 dark:bg-slate-800 dark:text-slate-200 px-3 py-1.5 rounded-xl hidden sm:inline-block">
+        👤 ${escapeHtml(currentAuthUser.email)}
+      </span>
+      <button onclick="logoutUser()" class="text-xs font-bold text-red-600 hover:bg-red-50 border border-red-200 px-3 py-1.5 rounded-xl transition">
+        Выйти
+      </button>
+    </div>
+  ` : `
+    <button onclick="openAuthModal()" class="text-xs font-bold bg-primary text-white px-3.5 py-2 rounded-xl shadow-xs hover:bg-blue-700 transition flex items-center gap-1.5">
+      <span class="material-symbols-outlined text-sm">login</span>
+      <span>Войти / Регистрация</span>
+    </button>
+  `;
+
+  const headerRight = document.getElementById("headerAuthContainer");
+  if (headerRight) {
+    headerRight.innerHTML = authHtml;
+  }
+}
+
+function openAuthModal() {
+  let m = document.getElementById("authModal");
+  if (!m || !m.innerHTML.trim() || !m.classList.contains("modal-overlay")) {
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "authModal";
+      document.body.appendChild(m);
+    }
+    m.className = "modal-overlay";
+    m.innerHTML = `
+      <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div class="flex gap-2">
+            <button id="modalTabLogin" onclick="switchModalAuthTab('login')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-primary text-white">Вход</button>
+            <button id="modalTabRegister" onclick="switchModalAuthTab('register')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Регистрация</button>
+          </div>
+          <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+        </div>
+
+        <form id="modalAuthForm" onsubmit="submitModalAuth(event)" class="space-y-4">
+          <div id="modalAuthError" class="hidden p-3 rounded-xl bg-red-50 text-red-700 text-xs font-semibold"></div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">Email</label>
+            <input type="email" id="modalAuthEmail" placeholder="user@example.uz" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 p-2.5 text-sm" required />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">Пароль (от 8 символов)</label>
+            <input type="password" id="modalAuthPassword" placeholder="••••••••" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 p-2.5 text-sm" required />
+          </div>
+
+          <button type="submit" id="modalAuthSubmitBtn" class="w-full bg-primary text-white text-xs font-bold py-3 rounded-xl shadow-xs hover:bg-blue-700 transition">
+            Войти
+          </button>
+        </form>
+      </div>
+    `;
+    if (!m.parentElement) {
+      document.body.appendChild(m);
+    }
+  }
+  m.classList.add("active");
+  m.style.display = "flex";
+}
+
+function closeAuthModal() {
+  const m = document.getElementById("authModal");
+  if (m) {
+    m.classList.remove("active");
+    m.style.display = "none";
+  }
+}
+
+let modalAuthMode = "login";
+function switchModalAuthTab(mode) {
+  modalAuthMode = mode;
+  const bL = document.getElementById("modalTabLogin");
+  const bR = document.getElementById("modalTabRegister");
+  const btn = document.getElementById("modalAuthSubmitBtn");
+  if (mode === "login") {
+    bL.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-primary text-white";
+    bR.className = "px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100";
+    btn.textContent = "Войти";
+  } else {
+    bR.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-primary text-white";
+    bL.className = "px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100";
+    btn.textContent = "Зарегистрироваться";
+  }
+}
+
+async function submitModalAuth(e) {
+  e.preventDefault();
+  const email = document.getElementById("modalAuthEmail").value.trim().toLowerCase();
+  const password = document.getElementById("modalAuthPassword").value;
+  const errEl = document.getElementById("modalAuthError");
+  errEl.classList.add("hidden");
+
+  try {
+    const url = modalAuthMode === "register" ? "/api/auth/register" : "/api/auth/login";
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      currentJwtToken = data.token;
+      currentAuthUser = { id: data.userId, email: data.email };
+      localStorage.setItem("locus_jwt_token", data.token);
+      localStorage.setItem("locus_auth_user", JSON.stringify(currentAuthUser));
+      closeAuthModal();
+      initAuthHeader();
+      renderCatalog();
+      alert(`Вы успешно вошли как ${data.email}! Теперь вам доступны права автора.`);
+    } else {
+      const errData = await res.json().catch(() => null);
+      let msg = "Ошибка авторизации";
+      if (errData?.errors) {
+        msg = Object.values(errData.errors).flat().join(". ");
+      } else if (errData?.detail || errData?.title) {
+        msg = errData.detail || errData.title;
+      }
+      errEl.textContent = msg;
+      errEl.classList.remove("hidden");
+    }
+  } catch (err) {
+    // Демонстрационный офлайн-вход
+    currentJwtToken = "demo-jwt-token-" + Date.now();
+    currentAuthUser = { id: 101, email: email };
+    localStorage.setItem("locus_jwt_token", currentJwtToken);
+    localStorage.setItem("locus_auth_user", JSON.stringify(currentAuthUser));
+    closeAuthModal();
+    initAuthHeader();
+    renderCatalog();
+    alert(`Вы вошли в демо-режиме как ${email} (ID: 101)!`);
+  }
+}
+
+function logoutUser() {
+  currentJwtToken = null;
+  currentAuthUser = null;
+  localStorage.removeItem("locus_jwt_token");
+  localStorage.removeItem("locus_auth_user");
+  initAuthHeader();
+  renderCatalog();
+  alert("Вы вышли из системы.");
+}
