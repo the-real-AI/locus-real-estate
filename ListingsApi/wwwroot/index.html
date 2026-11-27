@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html class="light" lang="ru">
 <head>
   <meta charset="utf-8"/>
@@ -101,7 +101,7 @@
       padding: 16px;
     }
   </style>
-  <script src="script.js" defer></script>
+  <script type="module" src="script.js"></script>
 </head>
 <body class="bg-background text-on-background font-body antialiased selection:bg-primary-fixed selection:text-on-primary-fixed min-h-screen pb-16">
 
@@ -122,17 +122,12 @@
         </a>
 
         <!-- Desktop Navigation Cluster -->
-        <nav class="hidden xl:flex items-center space-x-4">
-        <a class="text-primary font-bold hover:text-primary transition-colors text-xs font-display border-b-2 border-primary py-1" href="index.html">Главная</a>
-        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="catalog.html">Каталог (6 шт.)</a>
-        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="lesson5-practice.html">Урок 5 (API)</a>
-        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="lesson6-practice.html">Урок 6 (Формы)</a>
-        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="lesson7-practice.html">Урок 7 (JWT)</a>
-        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="lesson8-practice.html">Урок 8 (Фото)</a>
-        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="lesson9-practice.html">Урок 9 (Тесты)</a>
-        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="csharp-collections.html">Коллекции C#</a>
-        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="hub.html">Хаб</a>
-      </nav>
+        <nav class="hidden md:flex items-center space-x-6">
+          <a class="text-primary font-bold hover:text-primary transition-colors text-sm font-display border-b-2 border-primary py-1" href="index.html">Главная</a>
+          <a class="text-on-surface-variant hover:text-primary transition-colors text-sm font-display py-1" href="catalog.html">Каталог</a>
+          <a class="text-on-surface-variant hover:text-primary transition-colors text-sm font-display py-1" href="about.html">О нас</a>
+          <a class="text-on-surface-variant hover:text-primary transition-colors text-sm font-display py-1" href="contacts.html">Контакты</a>
+        </nav>
       </div>
 
       <!-- Trailing Controls & User Center -->
@@ -239,7 +234,7 @@
     </div>
     <div class="p-2.5 border-t border-outline-variant/70 bg-surface-container-low/40 rounded-b-2xl flex items-center justify-between text-xs">
       <span class="text-[11px] text-outline">TAS-IX Protected</span>
-      <a class="text-primary font-bold hover:underline text-[11px]" href="stitch/locus_4/code.html" target="_blank">Все уведомления (Экран 4) →</a>
+      <a class="text-primary font-bold hover:underline text-[11px]" href="catalog.html">Все уведомления платформы →</a>
     </div>
   </div>
 
@@ -565,87 +560,87 @@
       </div>
     </section>
 
-    <!-- 6. БЛОК УЧЕБНЫХ МОДУЛЕЙ И STITCH ДИЗАЙНА -->
+    <!-- 6. ПРЕИМУЩЕСТВА ПЛАТФОРМЫ LOCUS -->
     <section class="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-950 text-white rounded-3xl p-6 sm:p-8 shadow-md">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
         <div>
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold mb-2">
-            <span class="material-symbols-outlined text-sm">school</span>
-            Практикум веб-разработки и архитектуры Locus
+            <span class="material-symbols-outlined text-sm">verified_user</span>
+            Технологии и безопасность Locus
           </div>
-          <h2 class="text-xl sm:text-2xl font-bold font-display">Интерактивные стенды курса и Stitch Галерея</h2>
+          <h2 class="text-xl sm:text-2xl font-bold font-display">Почему выбирают Locus в Ташкенте</h2>
           <p class="text-xs sm:text-sm text-slate-300 mt-1">
-            Исследуйте архитектуру SOLID, базу данных EF Core 10, реактивные сигналы Angular и все 10 экранов Stitch платформы.
+            Прямая связь с владельцами, отсутствие скрытых комиссий и официальная государственная верификация OneID.
           </p>
         </div>
         <div class="flex gap-2">
-          <a href="stitch-gallery.html" class="px-4 py-2 rounded-xl text-xs font-bold bg-primary text-white hover:bg-blue-600 flex items-center gap-1.5 transition">
-            <span>Stitch Галерея (1-9)</span>
-            <span class="material-symbols-outlined text-sm">palette</span>
-          </a>
-          <a href="hub.html" class="px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-900 hover:bg-slate-100 flex items-center gap-1.5 transition">
-            <span>Все модули</span>
+          <a href="catalog.html" class="px-4 py-2 rounded-xl text-xs font-bold bg-primary text-white hover:bg-blue-600 flex items-center gap-1.5 transition">
+            <span>Смотреть каталог</span>
             <span class="material-symbols-outlined text-sm">arrow_forward</span>
           </a>
+          <button onclick="openCreateModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-secondary text-white hover:bg-emerald-600 flex items-center gap-1.5 transition">
+            <span>Разместить объявление</span>
+            <span class="material-symbols-outlined text-sm">add_circle</span>
+          </button>
         </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-        <!-- Модуль 1: SOLID -->
-        <a href="solid-practice.html" class="bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 rounded-2xl p-4 transition-all group flex flex-col justify-between space-y-3">
+        <!-- Преимущество 1 -->
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 flex flex-col justify-between space-y-3">
           <div class="space-y-2">
-            <div class="w-9 h-9 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center">
-              <span class="material-symbols-outlined text-xl">verified</span>
+            <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center">
+              <span class="material-symbols-outlined text-2xl">price_check</span>
             </div>
-            <h3 class="text-sm font-bold text-white group-hover:text-blue-300 transition-colors">SOLID: 5 Принципов</h3>
-            <p class="text-[11px] text-slate-400 leading-relaxed">
-              Тренажер S1–D2, разбор OrderProcessor (T1) и калькулятор ипотеки с нуля (T2).
+            <h3 class="text-sm font-bold text-white">0% комиссии покупателю</h3>
+            <p class="text-[12px] text-slate-300 leading-relaxed">
+              Вы общаетесь напрямую с продавцом или собственником. Никаких риелторских наценок и скрытых сборов.
             </p>
           </div>
-          <span class="text-xs text-blue-400 font-bold group-hover:underline">Открыть стенд →</span>
-        </a>
+          <span class="text-xs text-blue-400 font-bold flex items-center gap-1">Честные цены</span>
+        </div>
 
-        <!-- Модуль 2: EF Core -->
-        <a href="efcore-practice.html" class="bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 rounded-2xl p-4 transition-all group flex flex-col justify-between space-y-3">
+        <!-- Преимущество 2 -->
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 flex flex-col justify-between space-y-3">
           <div class="space-y-2">
-            <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
-              <span class="material-symbols-outlined text-xl">database</span>
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+              <span class="material-symbols-outlined text-2xl">fingerprint</span>
             </div>
-            <h3 class="text-sm font-bold text-white group-hover:text-emerald-300 transition-colors">EF Core 10 & SQLite</h3>
-            <p class="text-[11px] text-slate-400 leading-relaxed">
-              Таблицы Districts и Listings, LINQ-построитель, SQL-трансляция и миграции.
+            <h3 class="text-sm font-bold text-white">Верификация OneID</h3>
+            <p class="text-[12px] text-slate-300 leading-relaxed">
+              Проверка личности собственников через государственную систему OneID исключает фейковые объявления.
             </p>
           </div>
-          <span class="text-xs text-emerald-400 font-bold group-hover:underline">Открыть панель →</span>
-        </a>
+          <span class="text-xs text-emerald-400 font-bold flex items-center gap-1">100% безопасность</span>
+        </div>
 
-        <!-- Модуль 3: Angular Signals -->
-        <a href="angular-practice.html" class="bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 rounded-2xl p-4 transition-all group flex flex-col justify-between space-y-3">
+        <!-- Преимущество 3 -->
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 flex flex-col justify-between space-y-3">
           <div class="space-y-2">
-            <div class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center">
-              <span class="material-symbols-outlined text-xl">deployed_code</span>
+            <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center">
+              <span class="material-symbols-outlined text-2xl">account_balance</span>
             </div>
-            <h3 class="text-sm font-bold text-white group-hover:text-rose-300 transition-colors">Angular Signals</h3>
-            <p class="text-[11px] text-slate-400 leading-relaxed">
-              Витрина компонентов ListingCard, ListingList и ListingFilter с реактивными сигналами.
+            <h3 class="text-sm font-bold text-white">Ипотека онлайн</h3>
+            <p class="text-[12px] text-slate-300 leading-relaxed">
+              Партнерские программы с Ipoteka Bank, SQB и NBU: расчет ежемесячного платежа и одобрение заявки онлайн.
             </p>
           </div>
-          <span class="text-xs text-rose-400 font-bold group-hover:underline">Открыть витрину →</span>
-        </a>
+          <span class="text-xs text-rose-400 font-bold flex items-center gap-1">Ставки от 17.5%</span>
+        </div>
 
-        <!-- Модуль 4: Stitch Gallery -->
-        <a href="stitch-gallery.html" class="bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 rounded-2xl p-4 transition-all group flex flex-col justify-between space-y-3">
+        <!-- Преимущество 4 -->
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 flex flex-col justify-between space-y-3">
           <div class="space-y-2">
-            <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
-              <span class="material-symbols-outlined text-xl">widgets</span>
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+              <span class="material-symbols-outlined text-2xl">speed</span>
             </div>
-            <h3 class="text-sm font-bold text-white group-hover:text-amber-300 transition-colors">Stitch Галерея (10)</h3>
-            <p class="text-[11px] text-slate-400 leading-relaxed">
-              Все 9 готовых экранов и UI Kit из архива stitch_locus_real_estate_platform.
+            <h3 class="text-sm font-bold text-white">Быстрая публикация</h3>
+            <p class="text-[12px] text-slate-300 leading-relaxed">
+              Загружайте фотографии прямо с телефона или компьютера и публикуйте объявление за 2 минуты.
             </p>
           </div>
-          <span class="text-xs text-amber-400 font-bold group-hover:underline">Открыть галерею →</span>
-        </a>
+          <span class="text-xs text-amber-400 font-bold flex items-center gap-1">Бесплатно для всех</span>
+        </div>
       </div>
     </section>
 
@@ -669,9 +664,7 @@
           <a class="w-8 h-8 rounded-lg bg-surface-container hover:bg-primary hover:text-white text-primary flex items-center justify-center transition-colors" href="https://t.me" target="_blank">
             <span class="material-symbols-outlined text-[16px]">send</span>
           </a>
-          <a class="w-8 h-8 rounded-lg bg-surface-container hover:bg-primary hover:text-white text-primary flex items-center justify-center transition-colors" href="hub.html">
-            <span class="material-symbols-outlined text-[16px]">school</span>
-          </a>
+          <a class="w-8 h-8 rounded-lg bg-surface-container hover:bg-primary hover:text-white text-primary flex items-center justify-center transition-colors" href="contacts.html" title="Контакты"><span class="material-symbols-outlined text-[16px]">mail</span></a>
         </div>
       </div>
 
@@ -682,7 +675,7 @@
           <li><a class="hover:text-primary transition-colors" href="catalog.html">Купить квартиру в Ташкенте</a></li>
           <li><a class="hover:text-primary transition-colors" href="catalog.html">Долгосрочная аренда</a></li>
           <li><a class="hover:text-primary transition-colors" href="catalog.html">Новостройки Ташкента 2026</a></li>
-          <li><a class="hover:text-primary transition-colors" href="stitch-gallery.html">Stitch Галерея (10 модулей)</a></li>
+          <li><a class="hover:text-primary transition-colors" href="about.html">Ипотечные программы</a></li>
           <li><a class="hover:text-primary transition-colors" href="/swagger" target="_blank">OpenAPI / Swagger</a></li>
         </ul>
       </div>
@@ -705,9 +698,9 @@
         <ul class="space-y-2 text-xs text-on-surface-variant">
           <li><a class="hover:text-primary transition-colors" href="about.html">О платформе</a></li>
           <li><a class="hover:text-primary transition-colors" href="about.html">Правила размещения</a></li>
-          <li><a class="hover:text-primary transition-colors" href="stitch/locus_2/code.html" target="_blank">Кабинет собственника (Экран 2)</a></li>
+          <li><a class="hover:text-primary transition-colors" href="about.html">Верификация собственников</a></li>
           <li><a class="hover:text-primary transition-colors" href="contacts.html">Служба поддержки 24/7</a></li>
-          <li><a class="hover:text-primary transition-colors" href="http://localhost:5001" target="_blank">Панель администратора (Порт 5001)</a></li>
+          <li><a class="hover:text-primary transition-colors" href="http://localhost:5001" target="_blank">Панель администратора</a></li>
         </ul>
       </div>
     </div>
@@ -956,3 +949,4 @@
 
 </body>
 </html>
+

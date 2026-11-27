@@ -1,5 +1,6 @@
 using ListingsApi.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace ListingsApi.Data;
 
@@ -12,6 +13,12 @@ public class ListingsDbContext : DbContext
     public DbSet<Listing> Listings => Set<Listing>();
     public DbSet<District> Districts => Set<District>();
     public DbSet<User> Users => Set<User>();
+
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        base.OnConfiguring(optionsBuilder);
+        optionsBuilder.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning));
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -48,7 +55,7 @@ public class ListingsDbContext : DbContext
                   .OnDelete(DeleteBehavior.SetNull);
 
             entity.HasOne(e => e.DistrictNavigation)
-                  .WithMany()
+                  .WithMany(d => d.Listings)
                   .HasForeignKey(e => e.DistrictId)
                   .OnDelete(DeleteBehavior.SetNull);
         });

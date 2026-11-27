@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="utf-8"/>
@@ -95,7 +95,7 @@
       padding: 16px;
     }
   </style>
-  <script src="script.js" defer></script>
+  <script type="module" src="script.js"></script>
 </head>
 <body class="bg-background text-on-surface font-body-md min-h-screen pb-24 antialiased">
 
@@ -112,16 +112,11 @@
         </div>
       </a>
 
-      <nav class="hidden xl:flex items-center space-x-4">
-        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="index.html">Главная</a>
-        <a class="text-primary font-bold hover:text-primary transition-colors text-xs font-display border-b-2 border-primary py-1" href="catalog.html">Каталог (6 шт.)</a>
-        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="lesson5-practice.html">Урок 5 (API)</a>
-        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="lesson6-practice.html">Урок 6 (Формы)</a>
-        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="lesson7-practice.html">Урок 7 (JWT)</a>
-        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="lesson8-practice.html">Урок 8 (Фото)</a>
-        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="lesson9-practice.html">Урок 9 (Тесты)</a>
-        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="csharp-collections.html">Коллекции C#</a>
-        <a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-display py-1" href="hub.html">Хаб</a>
+      <nav class="hidden md:flex items-center space-x-6">
+        <a class="text-on-surface-variant hover:text-primary transition-colors text-sm font-display py-1" href="index.html">Главная</a>
+        <a class="text-primary font-bold hover:text-primary transition-colors text-sm font-display border-b-2 border-primary py-1" href="catalog.html">Каталог</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors text-sm font-display py-1" href="about.html">О нас</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors text-sm font-display py-1" href="contacts.html">Контакты</a>
       </nav>
 
       <div class="flex items-center space-x-2 sm:space-x-3">
@@ -175,8 +170,8 @@
       </div>
     </div>
     <div class="p-3 border-t border-outline-variant/30 bg-surface-container-low/50 rounded-b-2xl">
-      <a href="stitch/locus_4/code.html" target="_blank" class="w-full text-center block text-xs font-bold text-primary hover:underline">
-        Открыть полный экран уведомлений (Экран 4) →
+      <a href="catalog.html" class="w-full text-center block text-xs font-bold text-primary hover:underline">
+        Просмотреть все уведомления →
       </a>
     </div>
   </div>
@@ -276,6 +271,82 @@
   </main>
 
   <!-- МОДАЛЬНОЕ ОКНО: ДЕТАЛЬНЫЙ ПРОСМОТР ОБЪЕКТА -->
+    <!-- FOOTER -->
+  <footer class="w-full bg-surface-container-low border-t border-outline-variant mt-16">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-4 gap-8">
+      <!-- Brand & Mission -->
+      <div class="space-y-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary">
+            <span class="material-symbols-outlined text-[18px]">apartment</span>
+          </div>
+          <span class="text-lg font-extrabold font-display text-primary">Locus Tashkent</span>
+        </div>
+        <p class="text-xs text-on-surface-variant leading-relaxed">
+          Ведущая технологическая платформа поиска недвижимости в Ташкенте. Прямая связь без комиссий и государственная верификация OneID.
+        </p>
+        <div class="flex items-center gap-2 pt-1">
+          <a class="w-8 h-8 rounded-lg bg-surface-container hover:bg-primary hover:text-white text-primary flex items-center justify-center transition-colors" href="https://t.me" target="_blank" title="Telegram">
+            <span class="material-symbols-outlined text-[16px]">send</span>
+          </a>
+          <a class="w-8 h-8 rounded-lg bg-surface-container hover:bg-primary hover:text-white text-primary flex items-center justify-center transition-colors" href="contacts.html" title="Контакты">
+            <span class="material-symbols-outlined text-[16px]">mail</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Nav Links -->
+      <div>
+        <h4 class="text-xs font-bold text-on-surface uppercase tracking-wider mb-3">Разделы каталога</h4>
+        <ul class="space-y-2 text-xs text-on-surface-variant">
+          <li><a class="hover:text-primary transition-colors" href="catalog.html">Купить квартиру в Ташкенте</a></li>
+          <li><a class="hover:text-primary transition-colors" href="catalog.html">Долгосрочная аренда</a></li>
+          <li><a class="hover:text-primary transition-colors" href="catalog.html">Новостройки Ташкента 2026</a></li>
+          <li><a class="hover:text-primary transition-colors" href="about.html">Ипотечные программы</a></li>
+          <li><a class="hover:text-primary transition-colors" href="/swagger" target="_blank">OpenAPI / Swagger</a></li>
+        </ul>
+      </div>
+
+      <!-- Popular Districts -->
+      <div>
+        <h4 class="text-xs font-bold text-on-surface uppercase tracking-wider mb-3">Районы столицы</h4>
+        <ul class="space-y-2 text-xs text-on-surface-variant">
+          <li><a class="hover:text-primary transition-colors" href="catalog.html?district=Мирабад">Мирабадский район</a></li>
+          <li><a class="hover:text-primary transition-colors" href="catalog.html?district=Чиланзар">Чиланзарский район</a></li>
+          <li><a class="hover:text-primary transition-colors" href="catalog.html?district=Юнусабад">Юнусабадский район</a></li>
+          <li><a class="hover:text-primary transition-colors" href="catalog.html?district=Мирзо-Улугбек">Мирзо-Улугбекский район</a></li>
+          <li><a class="hover:text-primary transition-colors" href="catalog.html?district=Яккасарай">Яккасарайский район</a></li>
+        </ul>
+      </div>
+
+      <!-- Legal & Trust -->
+      <div>
+        <h4 class="text-xs font-bold text-on-surface uppercase tracking-wider mb-3">О сервисе</h4>
+        <ul class="space-y-2 text-xs text-on-surface-variant">
+          <li><a class="hover:text-primary transition-colors" href="about.html">О платформе Locus</a></li>
+          <li><a class="hover:text-primary transition-colors" href="about.html">Правила размещения</a></li>
+          <li><a class="hover:text-primary transition-colors" href="about.html">Верификация собственников</a></li>
+          <li><a class="hover:text-primary transition-colors" href="contacts.html">Служба поддержки 24/7</a></li>
+          <li><a class="hover:text-primary transition-colors" href="http://localhost:5001" target="_blank">Панель администратора</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Copyright Sub-Footer -->
+    <div class="border-t border-outline-variant/60">
+      <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-2 text-xs text-on-surface-variant">
+        <span>© 2026 Locus Real Estate Platform. Ташкент, Узбекистан. Все права защищены.</span>
+        <div class="flex items-center gap-4">
+          <a class="hover:text-primary transition-colors" href="about.html">Конфиденциальность</a>
+          <span class="flex items-center gap-1 text-secondary font-bold">
+            <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Серверы в Ташкенте (TAS-IX)
+          </span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
   <div class="modal-overlay" id="detailModal">
     <div class="w-full max-w-2xl bg-surface-container-lowest rounded-3xl shadow-2xl flex flex-col max-h-[92vh] border border-outline-variant/40 overflow-hidden">
       <div class="p-4 border-b border-outline-variant/30 flex items-center justify-between">
@@ -466,3 +537,4 @@
 
 </body>
 </html>
+

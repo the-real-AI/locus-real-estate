@@ -24,10 +24,6 @@ public class ApiFactory : WebApplicationFactory<Program>
             _conn.Open();
             services.AddDbContext<ListingsDbContext>(o => o.UseSqlite(_conn));
             services.AddSingleton<IPhotoStorage, FakePhotoStorage>();
-
-            using var scope = services.BuildServiceProvider().CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<ListingsDbContext>();
-            db.Database.EnsureCreated();
         });
     }
 

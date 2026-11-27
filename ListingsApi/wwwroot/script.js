@@ -1,11 +1,26 @@
-console.log("Locus script loaded");
+// ============================================================
+// Locus Real Estate — Main Script (Firebase Edition)
+// ============================================================
+import {
+  fsGetListings, fsGetListing, fsCreateListing, fsUpdateListing,
+  fsDeleteListing, fsUploadPhoto, fsRegister, fsLogin, fsLogout, onAuthChange,
+  auth
+} from "./firebase-app.js";
 
-// ===== 0. Уникальный идентификатор клиента =====
-let myClientId = localStorage.getItem("my_client_id");
-if (!myClientId) {
-  myClientId = "client-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
-  localStorage.setItem("my_client_id", myClientId);
-}
+console.log("Locus script loaded (Firebase edition)");
+
+// ===== 0. Firebase Auth State =====
+let currentAuthUser = null; // Firebase User object (uid, email)
+
+// Подписываемся на изменения авторизации
+onAuthChange(user => {
+  currentAuthUser = user;
+  initAuthHeader();
+  if (typeof renderCatalog === "function" && document.querySelector("#listingsGrid")) renderCatalog();
+});
+
+function isUserLoggedIn() { return !!currentAuthUser; }
+function getCurrentUserId() { return currentAuthUser?.uid ?? null; }
 
 // ===== 1. Тёмная тема =====
 const themeBtn = document.querySelector("#theme");
@@ -30,11 +45,10 @@ if (themeBtn) {
     applyTheme(!document.documentElement.classList.contains("dark"));
   });
 } else {
-  // Применить тему без кнопки (страница без кнопки, но тема нужна)
   applyTheme(localStorage.getItem("theme") === "dark");
 }
 
-// ===== 1.1 Валюта и Уведомления (Stitch 9) =====
+// ===== 1.1 Валюта и Уведомления =====
 let currentCurrency = localStorage.getItem("locus_currency") || "USD";
 
 function setCurrency(curr) {
@@ -81,7 +95,6 @@ function toggleNotifications() {
 document.addEventListener("DOMContentLoaded", () => {
   updateCurrencyButtons();
 });
-
 
 // ===== 2. Показать / скрыть телефон =====
 const showBtn = document.querySelector("#show-phone");
@@ -160,23 +173,7 @@ let activeMaxPrice = null;
 let searchQuery    = "";
 let sortMode       = "";
 let catalogCurrentPage = 1;
-const catalogPageSize = 6; // Ровно 6 объявлений на страницу по Уроку 8
-
-// ===== JWT Авторизация и Пользователи (Урок 7) =====
-let currentJwtToken = localStorage.getItem("locus_jwt_token");
-let currentAuthUser = null;
-try {
-  currentAuthUser = JSON.parse(localStorage.getItem("locus_auth_user"));
-} catch {}
-
-function isUserLoggedIn() {
-  return !!currentJwtToken;
-}
-
-function getCurrentUserId() {
-  return currentAuthUser?.id ? String(currentAuthUser.id) : null;
-}
-
+const catalogPageSize = 6;
 
 // Извлечение прямой ссылки из поиска Яндекс / Google Картинок
 function sanitizeImageUrl(url) {
@@ -201,55 +198,25 @@ const filterButtons = document.querySelectorAll(".filters button");
 const countEl       = document.querySelector("#listings-count");
 const listingsGrid  = document.querySelector("#listingsGrid");
 
-// Резервный список на случай сетевых сбоев
+// Резервный список на случай сетевых сбоев / отключения Firebase
 const fallbackListings = [
-  { id: 1, title: "2-комн. рядом с метро Чиланзар", price: 48000, district: "Чиланзар", address: "ул. Катартал, д. 12", rooms: 2, imageUrl: "images/room.jpg", ownerId: "", createdAt: "2026-09-17T06:22:55.7905085" },
-  { id: 2, title: "3-комн. с дизайнерским ремонтом", price: 71000, district: "Юнусабад", address: "14-й квартал, д. 5", rooms: 3, imageUrl: "images/kitchen.jpg", ownerId: "", createdAt: "2026-09-17T06:22:55.7905194" },
-  { id: 3, title: "1-комн. видовая студия", price: 32000, district: "Мирзо-Улугбек", address: "пр-т Мустакиллик, д. 88", rooms: 1, imageUrl: "images/view.jpg", ownerId: "", createdAt: "2026-09-17T06:22:55.7905195" },
-  { id: 4, title: "Элитный пентхаус в центре", price: 150000, district: "Мирабад", address: "ул. Нукусская, 21", rooms: 5, imageUrl: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80", ownerId: "", createdAt: "2026-09-17T06:23:00.3012716" }
+  { id: "demo-1", title: "2-комн. рядом с метро Чиланзар", price: 48000, district: "Чиланзар", address: "ул. Катартал, д. 12", rooms: 2, imageUrl: "images/room.jpg", ownerId: "", createdAt: "2026-09-17T06:22:55.790Z" },
+  { id: "demo-2", title: "3-комн. с дизайнерским ремонтом", price: 71000, district: "Юнусабад", address: "14-й квартал, д. 5", rooms: 3, imageUrl: "images/kitchen.jpg", ownerId: "", createdAt: "2026-09-17T06:22:55.790Z" },
+  { id: "demo-3", title: "1-комн. видовая студия", price: 32000, district: "Мирзо-Улугбек", address: "пр-т Мустакиллик, д. 88", rooms: 1, imageUrl: "images/view.jpg", ownerId: "", createdAt: "2026-09-17T06:22:55.790Z" },
+  { id: "demo-4", title: "Элитный пентхаус в центре", price: 150000, district: "Мирабад", address: "ул. Нукусская, 21", rooms: 5, imageUrl: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80", ownerId: "", createdAt: "2026-09-17T06:23:00.301Z" }
 ];
 
-function getSavedLocalListings() {
-  try {
-    return JSON.parse(localStorage.getItem("locus_custom_listings")) || [];
-  } catch {
-    return [];
-  }
-}
-
-function setSavedLocalListings(items) {
-  try {
-    localStorage.setItem("locus_custom_listings", JSON.stringify(items));
-  } catch {}
-}
-
+// ===== Загрузка каталога из Firebase Firestore =====
 async function loadCatalog() {
-  const custom = getSavedLocalListings();
   try {
-    const res = await fetch("/api/listings");
-    if (res.ok) {
-      const serverListings = await res.json();
-      allListings = [...custom, ...serverListings];
-    } else {
-      allListings = [...custom, ...fallbackListings];
-    }
+    const serverListings = await fsGetListings();
+    allListings = serverListings.length ? serverListings : fallbackListings;
   } catch (err) {
-    try {
-      const resLocal = await fetch("http://localhost:5000/api/listings");
-      if (resLocal.ok) {
-        const serverListings = await resLocal.json();
-        allListings = [...custom, ...serverListings];
-      } else {
-        allListings = [...custom, ...fallbackListings];
-      }
-    } catch {
-      allListings = [...custom, ...fallbackListings];
-    }
+    console.warn("Firebase недоступен, используем демо-данные:", err);
+    allListings = fallbackListings;
   }
 
-  // Применяем фильтры из URL (если пришли с главной страницы или перезагрузили)
   applyUrlFilters();
-
   renderCatalog();
   renderFeatured();
   updateHeroStats();
@@ -268,23 +235,18 @@ function heroQuickSearch() {
 
   const params = new URLSearchParams();
   if (district !== "all") params.set("district", district);
-  if (rooms && rooms !== "all") params.set("rooms", rooms);
-  
-  const parsedPrice = parseFloat(maxPriceInput);
-  if (!isNaN(parsedPrice) && parsedPrice > 0) {
-    params.set("maxPrice", parsedPrice);
-  }
+  if (rooms !== "all") params.set("rooms", rooms);
+  if (maxPriceInput) params.set("maxPrice", maxPriceInput);
 
-  window.location.href = `catalog.html?${params.toString()}`;
+  window.location.href = `catalog.html${params.toString() ? "?" + params.toString() : ""}`;
 }
 
-// Чтение параметров URL на странице catalog.html
 function applyUrlFilters() {
-  const params = new URLSearchParams(window.location.search);
-  const districtParam = params.get("district");
-  const roomsParam = params.get("rooms");
-  const maxPriceParam = params.get("maxPrice");
-  const searchParam = params.get("search");
+  const urlParams = new URLSearchParams(window.location.search);
+  const districtParam = urlParams.get("district");
+  const roomsParam    = urlParams.get("rooms");
+  const maxPriceParam = urlParams.get("maxPrice");
+  const searchParam   = urlParams.get("search");
 
   if (districtParam) {
     activeDistrict = districtParam;
@@ -369,12 +331,11 @@ function updateUrlParams() {
 function renderCatalog() {
   if (!listingsGrid) return;
 
-  // Фильтрация
   let filtered = allListings;
 
-  // Район
+  // Район / «Мои»
   if (activeDistrict === "mine") {
-    filtered = allListings.filter(i => i.ownerId === myClientId);
+    filtered = allListings.filter(i => i.ownerId === getCurrentUserId());
   } else if (activeDistrict !== "all") {
     filtered = allListings.filter(i => i.district === activeDistrict);
   }
@@ -417,7 +378,7 @@ function renderCatalog() {
 
   if (countEl) countEl.textContent = `Найдено: ${filtered.length} из ${allListings.length}`;
 
-  // Подсветка активного фильтра районов (Tailwind чипсы)
+  // Подсветка активного фильтра районов
   filterButtons.forEach(btn => {
     const isMineBtn = btn.dataset.district === "mine";
     if (btn.dataset.district === activeDistrict) {
@@ -431,13 +392,9 @@ function renderCatalog() {
     }
   });
 
-  // Подсветка активного фильтра комнатности в каталоге
+  // Подсветка активного фильтра комнатности
   const catalogRoomBtns = document.querySelectorAll(".catalog-room-btn");
   catalogRoomBtns.forEach(btn => {
-    const isMatch = btn.dataset.rooms === activeRooms ||
-                    (activeRooms === "3+" && btn.dataset.rooms === "3") ||
-                    (activeRooms === "4+" && btn.dataset.rooms === "4+");
-
     if (btn.dataset.rooms === activeRooms) {
       btn.className = "catalog-room-btn px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all bg-primary text-white shadow-xs";
     } else {
@@ -457,7 +414,7 @@ function renderCatalog() {
     return;
   }
 
-  // Пагинация по 6 шт. на страницу (Урок 8)
+  // Пагинация по 6 шт. на страницу
   const totalFiltered = filtered.length;
   const totalPages = Math.ceil(totalFiltered / catalogPageSize) || 1;
   if (catalogCurrentPage > totalPages) catalogCurrentPage = totalPages;
@@ -513,11 +470,9 @@ function goToCatalogPage(p) {
   }
 }
 
-
 function renderCard(item) {
   const photo  = item.imageUrl || "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600&auto=format&fit=crop&q=80";
-  const isMine = item.ownerId === myClientId;
-  const priceUzs = Math.round(item.price * 12750).toLocaleString("ru-RU") + " сум";
+  const isMine = isUserLoggedIn() && item.ownerId === getCurrentUserId();
   const approxArea = (item.rooms * 26 + 10) + " м²";
 
   const ownerBanner = isMine ? `
@@ -531,18 +486,18 @@ function renderCard(item) {
 
   const actionButtons = isMine ? `
     <div class="grid grid-cols-2 gap-2 pt-2 border-t border-outline-variant/30">
-      <button onclick="event.stopPropagation(); openEditModal(${item.id})" class="flex items-center justify-center gap-1 py-2 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-xs transition-all active:scale-95">
+      <button onclick="event.stopPropagation(); openEditModal('${item.id}')" class="flex items-center justify-center gap-1 py-2 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-xs transition-all active:scale-95">
         <span class="material-symbols-outlined text-sm">edit</span>
         <span>Редактировать</span>
       </button>
-      <button onclick="event.stopPropagation(); deleteOwnListing(${item.id})" class="flex items-center justify-center gap-1 py-2 px-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-xs transition-all active:scale-95">
+      <button onclick="event.stopPropagation(); deleteOwnListing('${item.id}')" class="flex items-center justify-center gap-1 py-2 px-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-xs transition-all active:scale-95">
         <span class="material-symbols-outlined text-sm">delete</span>
         <span>Удалить</span>
       </button>
     </div>
   ` : `
     <div class="pt-2 border-t border-outline-variant/30 flex gap-2">
-      <button onclick="event.stopPropagation(); openDetails(${item.id})" class="flex-1 py-2 bg-surface-container hover:bg-surface-variant text-primary rounded-xl font-bold text-xs transition-colors text-center">
+      <button onclick="event.stopPropagation(); openDetails('${item.id}')" class="flex-1 py-2 bg-surface-container hover:bg-surface-variant text-primary rounded-xl font-bold text-xs transition-colors text-center">
         Подробнее
       </button>
       <a href="tel:+998901234567" onclick="event.stopPropagation()" class="p-2 bg-surface-container text-primary rounded-xl hover:bg-surface-variant transition-colors flex items-center justify-center" title="Позвонить">
@@ -555,7 +510,7 @@ function renderCard(item) {
     <article class="bg-surface-container-lowest rounded-2xl overflow-hidden border border-outline-variant/40 shadow-sm hover:shadow-md transition-all flex flex-col justify-between ${isMine ? 'owner-card-glow' : ''}">
       <div>
         ${ownerBanner}
-        <div class="relative aspect-[16/10] w-full overflow-hidden bg-surface-container cursor-pointer" onclick="openDetails(${item.id})">
+        <div class="relative aspect-[16/10] w-full overflow-hidden bg-surface-container cursor-pointer" onclick="openDetails('${item.id}')">
           <img class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" src="${photo}" alt="${escapeHtml(item.title)}" onerror="this.src='https://placehold.co/600x400/1e293b/a5b4fc?text=Locus'"/>
           <div class="absolute top-2.5 left-2.5">
             <span class="bg-secondary text-white text-xs font-bold px-2 py-0.5 rounded-md shadow-xs">Продажа</span>
@@ -595,7 +550,6 @@ function renderCard(item) {
   `;
 }
 
-
 filterButtons.forEach(btn => {
   btn.addEventListener("click", () => {
     activeDistrict = btn.dataset.district;
@@ -624,14 +578,13 @@ function updateHeroStats() {
   if (statCount) statCount.textContent = `${total}+`;
 }
 
-
 // ===== 7. Детальный просмотр =====
 function openDetails(id) {
-  const item = allListings.find(i => i.id === id);
+  const item = allListings.find(i => i.id == id);
   if (!item) return;
 
   const photo = item.imageUrl || "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&auto=format&fit=crop&q=80";
-  const isMine = item.ownerId === myClientId;
+  const isMine = isUserLoggedIn() && item.ownerId === getCurrentUserId();
   const approxArea = (item.rooms * 26 + 10) + " м²";
   const dateStr = item.createdAt ? new Date(item.createdAt).toLocaleDateString("ru-RU") : "Недавно";
   const priceUzs = Math.round(item.price * 12750).toLocaleString("ru-RU") + " сум";
@@ -639,7 +592,6 @@ function openDetails(id) {
   const modal = document.getElementById("detailModal");
   if (!modal) return;
 
-  // Базовые поля
   const img = document.getElementById("modalDetailImg");
   const title = document.getElementById("modalDetailTitle");
   const price = document.getElementById("modalDetailPrice");
@@ -688,9 +640,12 @@ function closeDetails() {
   if (m) m.style.display = "none";
 }
 
-
 // ===== 8. Добавление объявления =====
 function openCreateModal() {
+  if (!isUserLoggedIn()) {
+    openAuthModal();
+    return;
+  }
   document.getElementById("clientAddForm")?.reset();
   const prev = document.getElementById("clientPhotoPreview");
   if (prev) prev.src = "";
@@ -722,22 +677,21 @@ function handleClientPhotoSelect(e) {
 
 async function handleClientCreate(e) {
   e.preventDefault();
+  if (!isUserLoggedIn()) { openAuthModal(); return; }
+
+  const submitBtn = e.target.querySelector('[type="submit"]');
+  if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Публикуем..."; }
+
   let imageUrl = sanitizeImageUrl(document.getElementById("newListingUrl")?.value || "");
   const fileInput = document.getElementById("newListingFile");
-  const prevImg = document.getElementById("clientPhotoPreview");
 
+  // Загружаем фото в Firebase Storage
   if (fileInput?.files.length > 0) {
-    const fd = new FormData();
-    fd.append("file", fileInput.files[0]);
     try {
-      const r = await fetch("/api/listings/upload", { method: "POST", body: fd });
-      if (r.ok) { 
-        const d = await r.json(); 
-        imageUrl = d.url; 
-      } else if (prevImg?.src) {
-        imageUrl = prevImg.src;
-      }
-    } catch {
+      imageUrl = await fsUploadPhoto(fileInput.files[0]);
+    } catch (err) {
+      console.warn("Ошибка загрузки фото:", err);
+      const prevImg = document.getElementById("clientPhotoPreview");
       if (prevImg?.src) imageUrl = prevImg.src;
     }
   }
@@ -752,41 +706,26 @@ async function handleClientCreate(e) {
   };
 
   try {
-    const res = await fetch("/api/listings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Client-Id": myClientId },
-      body: JSON.stringify(payload)
-    });
-    if (res.ok) {
-      closeCreateModal();
-      alert("Объявление успешно опубликовано в базе данных!");
-      await loadCatalog();
-      renderFeatured();
-      return;
-    }
-  } catch {}
-
-  // Fallback для GitHub Pages (где нет сервера C# .NET и SQLite базы)
-  const localListings = getSavedLocalListings();
-  const fallbackItem = {
-    ...payload,
-    id: Date.now(),
-    ownerId: myClientId,
-    createdAt: new Date().toISOString()
-  };
-  localListings.unshift(fallbackItem);
-  setSavedLocalListings(localListings);
-
-  closeCreateModal();
-  alert("Объявление успешно опубликовано в каталоге!\n\n💡 Примечание: на статическом хостинге GitHub Pages сервер C# не работает. Объявление сохранено в браузере (localStorage). Для сохранения в реальную базу данных SQLite запустите проект локально на компьютере: http://localhost:5000");
-  await loadCatalog();
-  renderFeatured();
+    await fsCreateListing(payload);
+    closeCreateModal();
+    alert("✅ Объявление успешно опубликовано!");
+    await loadCatalog();
+    renderFeatured();
+  } catch (err) {
+    alert("Ошибка при публикации: " + err.message);
+  } finally {
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Опубликовать"; }
+  }
 }
 
 // ===== 9. Редактирование своего объявления =====
 function openEditModal(id) {
   const item = allListings.find(i => i.id == id);
   if (!item) return;
+  if (!isUserLoggedIn() || item.ownerId !== getCurrentUserId()) {
+    alert("Вы можете редактировать только свои объявления.");
+    return;
+  }
   document.getElementById("editListingId").value       = item.id;
   document.getElementById("editListingTitle").value    = item.title;
   document.getElementById("editListingPrice").value    = item.price;
@@ -821,23 +760,22 @@ function handleEditPhotoSelect(e) {
 
 async function handleEditSubmit(e) {
   e.preventDefault();
+  if (!isUserLoggedIn()) { openAuthModal(); return; }
+
   const id = document.getElementById("editListingId")?.value;
   let imageUrl = document.getElementById("editListingUrl")?.value.trim() || "";
   const fileInput = document.getElementById("editListingFile");
-  const prevImg = document.getElementById("editPhotoPreview");
 
+  const submitBtn = e.target.querySelector('[type="submit"]');
+  if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Сохраняем..."; }
+
+  // Загружаем новое фото если выбрано
   if (fileInput?.files.length > 0) {
-    const fd = new FormData();
-    fd.append("file", fileInput.files[0]);
     try {
-      const r = await fetch("/api/listings/upload", { method: "POST", body: fd });
-      if (r.ok) { 
-        const d = await r.json(); 
-        imageUrl = d.url; 
-      } else if (prevImg?.src) {
-        imageUrl = prevImg.src;
-      }
-    } catch {
+      imageUrl = await fsUploadPhoto(fileInput.files[0]);
+    } catch (err) {
+      console.warn("Ошибка загрузки фото:", err);
+      const prevImg = document.getElementById("editPhotoPreview");
       if (prevImg?.src) imageUrl = prevImg.src;
     }
   }
@@ -852,119 +790,93 @@ async function handleEditSubmit(e) {
   };
 
   try {
-    const res = await fetch(`/api/listings/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json", "X-Client-Id": myClientId },
-      body: JSON.stringify(payload)
-    });
-    if (res.status === 204) {
-      closeEditModal();
-      alert("Объявление обновлено!");
-      await loadCatalog();
-      renderFeatured();
-      return;
-    } else if (res.status === 403) {
-      alert("Вы можете редактировать только свои объявления.");
-      return;
-    }
-  } catch {}
-
-  // Fallback для записей в localStorage
-  const localListings = getSavedLocalListings();
-  const idx = localListings.findIndex(i => i.id == id);
-  if (idx !== -1) {
-    localListings[idx] = { ...localListings[idx], ...payload };
-    setSavedLocalListings(localListings);
+    await fsUpdateListing(id, payload);
     closeEditModal();
-    alert("Объявление обновлено в каталоге!");
+    alert("✅ Объявление обновлено!");
     await loadCatalog();
     renderFeatured();
-  } else {
-    alert("Объявление обновлено!");
-    closeEditModal();
-    await loadCatalog();
-    renderFeatured();
+  } catch (err) {
+    alert("Ошибка при обновлении: " + err.message);
+  } finally {
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Сохранить"; }
   }
 }
 
 // ===== 10. Удаление своего объявления =====
 async function deleteOwnListing(id) {
-  if (!confirm(`Удалить объявление #${id}? Это необратимо.`)) return;
+  if (!isUserLoggedIn()) { openAuthModal(); return; }
+  if (!confirm(`Удалить объявление? Это необратимо.`)) return;
   try {
-    const res = await fetch(`/api/listings/${id}`, {
-      method: "DELETE",
-      headers: { "X-Client-Id": myClientId }
-    });
-    if (res.status === 204) {
-      alert("Объявление удалено.");
-      await loadCatalog();
-      renderFeatured();
-      return;
-    } else if (res.status === 403) {
-      alert("Вы можете удалять только свои объявления.");
-      return;
-    }
-  } catch {}
-
-  // Fallback для записей в localStorage
-  const localListings = getSavedLocalListings();
-  const filtered = localListings.filter(i => i.id != id);
-  if (filtered.length !== localListings.length) {
-    setSavedLocalListings(filtered);
-    alert("Объявление удалено из каталога.");
-    await loadCatalog();
-    renderFeatured();
-  } else {
+    await fsDeleteListing(id);
     alert("Объявление удалено.");
     await loadCatalog();
     renderFeatured();
+  } catch (err) {
+    alert("Ошибка при удалении: " + err.message);
   }
 }
 
-// ===== 11. Счётчик посещений =====
-const viewsEl = document.querySelector("#views-count");
-if (viewsEl) {
-  let views = Number(localStorage.getItem("views")) || 0;
-  views += 1;
-  localStorage.setItem("views", views);
-  viewsEl.textContent = views;
+// ===== 11. Избранное =====
+function getFavorites() {
+  try { return JSON.parse(localStorage.getItem("locus_favorites")) || []; } catch { return []; }
 }
-
-// ===== 12. Кнопка «Наверх» =====
-const scrollTopBtn = document.querySelector("#scroll-top");
-if (scrollTopBtn) {
-  window.addEventListener("scroll", () => {
-    scrollTopBtn.style.display = window.scrollY > 400 ? "block" : "none";
-  });
-  scrollTopBtn.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
+function setFavorites(favs) {
+  try { localStorage.setItem("locus_favorites", JSON.stringify(favs)); } catch {}
 }
+function toggleFavorite(id) {
+  const favs = getFavorites();
+  const idx = favs.indexOf(id);
+  if (idx === -1) {
+    favs.push(id);
+    alert("Добавлено в избранное ❤️");
+  } else {
+    favs.splice(idx, 1);
+    alert("Удалено из избранного");
+  }
+  setFavorites(favs);
+}
+function isFavorite(id) { return getFavorites().includes(id); }
 
-// ===== 13. Сортировка таблицы цен =====
-const tableHeaders = document.querySelectorAll("table thead th");
-const tableBody    = document.querySelector("table tbody");
-if (tableHeaders.length && tableBody) {
-  tableHeaders.forEach((th, colIndex) => {
-    if (colIndex > 0) {
-      th.style.cursor = "pointer";
-      th.title = "Нажмите для сортировки";
-      let asc = true;
-      th.addEventListener("click", () => {
-        const rows = Array.from(tableBody.querySelectorAll("tr"));
-        rows.sort((a, b) => {
-          const va = Number(a.children[colIndex].textContent.replace(/\D/g, "")) || 0;
-          const vb = Number(b.children[colIndex].textContent.replace(/\D/g, "")) || 0;
-          return asc ? va - vb : vb - va;
-        });
-        asc = !asc;
-        tableBody.append(...rows);
+// ===== 12. Таблица (admin.html) =====
+function initAdminTable() {
+  const tableBody = document.getElementById("listingsTableBody");
+  if (!tableBody) return;
+
+  function fillTable() {
+    tableBody.innerHTML = allListings.map(item => `
+      <tr class="border-b border-outline-variant/30 hover:bg-surface-container/50 transition-colors">
+        <td class="px-4 py-3 text-xs font-mono text-on-surface-variant">${escapeHtml(String(item.id).slice(0, 8))}…</td>
+        <td class="px-4 py-3">
+          <div class="font-bold text-sm text-on-surface">${escapeHtml(item.title)}</div>
+          <div class="text-xs text-on-surface-variant">${escapeHtml(item.district)}</div>
+        </td>
+        <td class="px-4 py-3 text-sm font-bold text-primary">${item.price.toLocaleString("ru-RU")} $</td>
+        <td class="px-4 py-3 text-xs text-on-surface-variant">${item.rooms} комн.</td>
+        <td class="px-4 py-3 text-xs text-on-surface-variant">${item.createdAt ? new Date(item.createdAt).toLocaleDateString("ru-RU") : "—"}</td>
+      </tr>
+    `).join("");
+  }
+
+  fillTable();
+
+  // Сортировка по клику заголовка
+  document.querySelectorAll("th[data-sort]").forEach(th => {
+    let asc = true;
+    th.addEventListener("click", () => {
+      const key = th.dataset.sort;
+      const rows = [...tableBody.querySelectorAll("tr")];
+      rows.sort((a, b) => {
+        const aVal = a.cells[th.cellIndex]?.textContent || "";
+        const bVal = b.cells[th.cellIndex]?.textContent || "";
+        return asc ? aVal.localeCompare(bVal, "ru") : bVal.localeCompare(aVal, "ru");
       });
-    }
+      asc = !asc;
+      tableBody.append(...rows);
+    });
   });
 }
 
-// ===== 14. Логика страницы отдельного объявления (listing.html) =====
+// ===== 13. Страница listing.html =====
 async function initListingPage() {
   const container = document.getElementById("listingPageContainer");
   if (!container) return;
@@ -982,14 +894,11 @@ async function initListingPage() {
     return;
   }
 
-  const id = parseInt(idParam);
-  let item = allListings.find(i => i.id === id);
+  // Ищем сначала в уже загруженных данных
+  let item = allListings.find(i => i.id == idParam);
   if (!item) {
     try {
-      const res = await fetch(`/api/listings/${id}`);
-      if (res.ok) {
-        item = await res.json();
-      }
+      item = await fsGetListing(idParam);
     } catch {}
   }
 
@@ -997,7 +906,7 @@ async function initListingPage() {
     const loadEl = document.getElementById("listingLoading");
     if (loadEl) {
       loadEl.innerHTML = `
-        <h3>❌ Объявление #${id} не найдено или удалено</h3>
+        <h3>❌ Объявление не найдено или удалено</h3>
         <p><a href="catalog.html" class="btn btn-secondary">Вернуться в каталог</a></p>
       `;
     }
@@ -1010,7 +919,7 @@ async function initListingPage() {
   if (loadEl) loadEl.style.display = "none";
   if (viewEl) viewEl.style.display = "block";
 
-  const isMine = item.ownerId === myClientId;
+  const isMine = isUserLoggedIn() && item.ownerId === getCurrentUserId();
   const photo = item.imageUrl || "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&auto=format&fit=crop&q=80";
   const dateStr = item.createdAt ? new Date(item.createdAt).toLocaleDateString("ru-RU") : "Недавно";
   const approxArea = (item.rooms * 26 + 10) + " м²";
@@ -1094,7 +1003,6 @@ async function initListingPage() {
     `;
   }
 
-
   // Ипотечный расчёт
   const downPayment = Math.round(item.price * 0.3);
   const loanAmount = item.price - downPayment;
@@ -1121,7 +1029,7 @@ async function initListingPage() {
   }
 }
 
-// ===== Калькулятор стоимости 1 м² (Stitch) =====
+// ===== Калькулятор стоимости 1 м² =====
 function initStitchCalculator() {
   const districtSelect = document.getElementById("calc-district");
   const areaInput = document.getElementById("calc-area");
@@ -1160,7 +1068,6 @@ function initHeroRoomButtons() {
       });
 
       if (isAlreadyActive) {
-        // Если повторно нажали на выбранную кнопку, сбрасываем на "Все"
         const allBtn = document.querySelector('.room-btn[data-rooms="all"]');
         if (allBtn) {
           allBtn.classList.add("bg-surface-container-lowest", "text-primary", "shadow-xs");
@@ -1183,37 +1090,12 @@ function escapeHtml(str) {
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-// ===== Загрузка при старте =====
-async function init() {
-  initHeroRoomButtons(); // Инициализация кнопок комнат в Hero
-  await loadCatalog();
-  renderFeatured(); // Только на главной (если есть #featuredGrid)
-  initListingPage(); // Только на странице listing.html (если есть #listingPageContainer)
-  initStitchCalculator(); // Калькулятор м² на главной
-  initAuthHeader(); // Урок 7: JWT-кнопка «Войти / Регистрация» в шапке
-
-  // Обработка ссылок на Swagger на GitHub Pages
-  if (window.location.hostname.includes("github.io")) {
-    document.querySelectorAll('a[href*="/swagger"]').forEach(link => {
-      link.addEventListener("click", (e) => {
-        e.preventDefault();
-        alert("ℹ️ Swagger UI генерируется ASP.NET Core бэкендом на C#.\n\nНа GitHub Pages нет сервера C#, поэтому Swagger работает только при локальном запуске проекта:\n\n1. Запустите в терминале: dotnet run\n2. Откройте в браузере: http://localhost:5000/swagger");
-      });
-    });
-  }
-}
-
-init();
-
-
-
-
-// ===== 14. Интеграция JWT Аутентификации (Урок 7) =====
+// ===== Firebase Auth UI =====
 function initAuthHeader() {
-  const navBlocks = document.querySelectorAll("header nav");
-  const authHeaderBlocks = document.querySelectorAll("header .flex.items-center.gap-2, header .flex.items-center.space-x-3");
+  const headerRight = document.getElementById("headerAuthContainer");
+  if (!headerRight) return;
 
-  const authHtml = currentJwtToken && currentAuthUser ? `
+  const authHtml = currentAuthUser ? `
     <div class="flex items-center gap-2">
       <span class="text-xs font-bold text-slate-700 bg-slate-100 dark:bg-slate-800 dark:text-slate-200 px-3 py-1.5 rounded-xl hidden sm:inline-block">
         👤 ${escapeHtml(currentAuthUser.email)}
@@ -1229,64 +1111,52 @@ function initAuthHeader() {
     </button>
   `;
 
-  const headerRight = document.getElementById("headerAuthContainer");
-  if (headerRight) {
-    headerRight.innerHTML = authHtml;
-  }
+  headerRight.innerHTML = authHtml;
 }
 
 function openAuthModal() {
   let m = document.getElementById("authModal");
-  if (!m || !m.innerHTML.trim() || !m.classList.contains("modal-overlay")) {
-    if (!m) {
-      m = document.createElement("div");
-      m.id = "authModal";
-      document.body.appendChild(m);
-    }
-    m.className = "modal-overlay";
-    m.innerHTML = `
-      <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-5">
-        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-          <div class="flex gap-2">
-            <button id="modalTabLogin" onclick="switchModalAuthTab('login')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-primary text-white">Вход</button>
-            <button id="modalTabRegister" onclick="switchModalAuthTab('register')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Регистрация</button>
-          </div>
-          <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+  if (!m) {
+    m = document.createElement("div");
+    m.id = "authModal";
+    document.body.appendChild(m);
+  }
+  m.className = "modal-overlay";
+  m.innerHTML = `
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div class="flex gap-2">
+          <button id="modalTabLogin" onclick="switchModalAuthTab('login')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-primary text-white">Вход</button>
+          <button id="modalTabRegister" onclick="switchModalAuthTab('register')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Регистрация</button>
+        </div>
+        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+
+      <form id="modalAuthForm" onsubmit="submitModalAuth(event)" class="space-y-4">
+        <div id="modalAuthError" class="hidden p-3 rounded-xl bg-red-50 text-red-700 text-xs font-semibold"></div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">Email</label>
+          <input type="email" id="modalAuthEmail" placeholder="user@example.uz" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 p-2.5 text-sm" required />
         </div>
 
-        <form id="modalAuthForm" onsubmit="submitModalAuth(event)" class="space-y-4">
-          <div id="modalAuthError" class="hidden p-3 rounded-xl bg-red-50 text-red-700 text-xs font-semibold"></div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">Пароль (от 6 символов)</label>
+          <input type="password" id="modalAuthPassword" placeholder="••••••••" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 p-2.5 text-sm" required />
+        </div>
 
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">Email</label>
-            <input type="email" id="modalAuthEmail" placeholder="user@example.uz" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 p-2.5 text-sm" required />
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">Пароль (от 8 символов)</label>
-            <input type="password" id="modalAuthPassword" placeholder="••••••••" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 p-2.5 text-sm" required />
-          </div>
-
-          <button type="submit" id="modalAuthSubmitBtn" class="w-full bg-primary text-white text-xs font-bold py-3 rounded-xl shadow-xs hover:bg-blue-700 transition">
-            Войти
-          </button>
-        </form>
-      </div>
-    `;
-    if (!m.parentElement) {
-      document.body.appendChild(m);
-    }
-  }
-  m.classList.add("active");
+        <button type="submit" id="modalAuthSubmitBtn" class="w-full bg-primary text-white text-xs font-bold py-3 rounded-xl shadow-xs hover:bg-blue-700 transition">
+          Войти
+        </button>
+      </form>
+    </div>
+  `;
   m.style.display = "flex";
 }
 
 function closeAuthModal() {
   const m = document.getElementById("authModal");
-  if (m) {
-    m.classList.remove("active");
-    m.style.display = "none";
-  }
+  if (m) m.style.display = "none";
 }
 
 let modalAuthMode = "login";
@@ -1295,6 +1165,7 @@ function switchModalAuthTab(mode) {
   const bL = document.getElementById("modalTabLogin");
   const bR = document.getElementById("modalTabRegister");
   const btn = document.getElementById("modalAuthSubmitBtn");
+  if (!bL || !bR || !btn) return;
   if (mode === "login") {
     bL.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-primary text-white";
     bR.className = "px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100";
@@ -1311,56 +1182,90 @@ async function submitModalAuth(e) {
   const email = document.getElementById("modalAuthEmail").value.trim().toLowerCase();
   const password = document.getElementById("modalAuthPassword").value;
   const errEl = document.getElementById("modalAuthError");
+  const submitBtn = document.getElementById("modalAuthSubmitBtn");
   errEl.classList.add("hidden");
+  if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Загрузка..."; }
 
   try {
-    const url = modalAuthMode === "register" ? "/api/auth/register" : "/api/auth/login";
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password })
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      currentJwtToken = data.token;
-      currentAuthUser = { id: data.userId, email: data.email };
-      localStorage.setItem("locus_jwt_token", data.token);
-      localStorage.setItem("locus_auth_user", JSON.stringify(currentAuthUser));
+    if (modalAuthMode === "register") {
+      await fsRegister(email, password);
       closeAuthModal();
-      initAuthHeader();
-      renderCatalog();
-      alert(`Вы успешно вошли как ${data.email}! Теперь вам доступны права автора.`);
+      alert(`✅ Регистрация успешна! Добро пожаловать, ${email}`);
     } else {
-      const errData = await res.json().catch(() => null);
-      let msg = "Ошибка авторизации";
-      if (errData?.errors) {
-        msg = Object.values(errData.errors).flat().join(". ");
-      } else if (errData?.detail || errData?.title) {
-        msg = errData.detail || errData.title;
-      }
-      errEl.textContent = msg;
-      errEl.classList.remove("hidden");
+      await fsLogin(email, password);
+      closeAuthModal();
+      alert(`✅ Вы вошли как ${email}`);
     }
-  } catch (err) {
-    // Демонстрационный офлайн-вход
-    currentJwtToken = "demo-jwt-token-" + Date.now();
-    currentAuthUser = { id: 101, email: email };
-    localStorage.setItem("locus_jwt_token", currentJwtToken);
-    localStorage.setItem("locus_auth_user", JSON.stringify(currentAuthUser));
-    closeAuthModal();
-    initAuthHeader();
     renderCatalog();
-    alert(`Вы вошли в демо-режиме как ${email} (ID: 101)!`);
+  } catch (err) {
+    let msg = "Ошибка авторизации";
+    if (err.code === "auth/user-not-found" || err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") {
+      msg = "Неверный email или пароль";
+    } else if (err.code === "auth/email-already-in-use") {
+      msg = "Этот email уже зарегистрирован";
+    } else if (err.code === "auth/weak-password") {
+      msg = "Пароль слишком простой (минимум 6 символов)";
+    } else if (err.message) {
+      msg = err.message;
+    }
+    errEl.textContent = msg;
+    errEl.classList.remove("hidden");
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = modalAuthMode === "register" ? "Зарегистрироваться" : "Войти";
+    }
   }
 }
 
-function logoutUser() {
-  currentJwtToken = null;
-  currentAuthUser = null;
-  localStorage.removeItem("locus_jwt_token");
-  localStorage.removeItem("locus_auth_user");
-  initAuthHeader();
-  renderCatalog();
-  alert("Вы вышли из системы.");
+async function logoutUser() {
+  try {
+    await fsLogout();
+    renderCatalog();
+    alert("Вы вышли из системы.");
+  } catch (err) {
+    console.error(err);
+  }
 }
+
+// ===== Загрузка при старте =====
+async function init() {
+  initHeroRoomButtons();
+  await loadCatalog();
+  renderFeatured();
+  initListingPage();
+  initStitchCalculator();
+  initAdminTable();
+  initAuthHeader();
+}
+
+init();
+
+// ===== Экспорт функций в глобальный window (нужно для onclick= в HTML) =====
+window.setCurrency          = setCurrency;
+window.toggleNotifications  = toggleNotifications;
+window.heroQuickSearch      = heroQuickSearch;
+window.goToDistrict         = goToDistrict;
+window.onSearch             = onSearch;
+window.onSortChange         = onSortChange;
+window.onCatalogRoomClick   = onCatalogRoomClick;
+window.onMaxPriceChange     = onMaxPriceChange;
+window.resetAllFilters      = resetAllFilters;
+window.goToCatalogPage      = goToCatalogPage;
+window.openDetails          = openDetails;
+window.closeDetails         = closeDetails;
+window.openCreateModal      = openCreateModal;
+window.closeCreateModal     = closeCreateModal;
+window.handleClientPhotoSelect = handleClientPhotoSelect;
+window.handleClientCreate   = handleClientCreate;
+window.openEditModal        = openEditModal;
+window.closeEditModal       = closeEditModal;
+window.handleEditPhotoSelect = handleEditPhotoSelect;
+window.handleEditSubmit     = handleEditSubmit;
+window.deleteOwnListing     = deleteOwnListing;
+window.toggleFavorite       = toggleFavorite;
+window.openAuthModal        = openAuthModal;
+window.closeAuthModal       = closeAuthModal;
+window.switchModalAuthTab   = switchModalAuthTab;
+window.submitModalAuth      = submitModalAuth;
+window.logoutUser           = logoutUser;

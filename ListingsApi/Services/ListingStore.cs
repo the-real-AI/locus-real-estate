@@ -41,7 +41,7 @@ public class ListingStore
             Address = r.Address,
             Rooms = r.Rooms,
             ImageUrl = r.ImageUrl ?? "",
-            OwnerId = r.OwnerId ?? "",
+            OwnerId = int.TryParse(r.OwnerId, out var oid) ? oid : null,
             CreatedAt = DateTime.UtcNow
         };
 
@@ -56,8 +56,8 @@ public class ListingStore
         var listing = _db.Listings.FirstOrDefault(l => l.Id == id);
         if (listing is null) return OwnerCheckResult.NotFound;
 
-        // Если запросчик задан и объявление принадлежит другому — запрещаем
-        if (requesterId is not null && listing.OwnerId != "" && listing.OwnerId != requesterId)
+        int? reqId = int.TryParse(requesterId, out var rid) ? rid : null;
+        if (reqId is not null && listing.OwnerId != null && listing.OwnerId != reqId)
             return OwnerCheckResult.Forbidden;
 
         listing.Title = r.Title;
@@ -78,7 +78,8 @@ public class ListingStore
         var listing = _db.Listings.FirstOrDefault(l => l.Id == id);
         if (listing is null) return OwnerCheckResult.NotFound;
 
-        if (requesterId is not null && listing.OwnerId != "" && listing.OwnerId != requesterId)
+        int? reqId = int.TryParse(requesterId, out var rid) ? rid : null;
+        if (reqId is not null && listing.OwnerId != null && listing.OwnerId != reqId)
             return OwnerCheckResult.Forbidden;
 
         listing.Price = newPrice;
@@ -92,7 +93,8 @@ public class ListingStore
         var listing = _db.Listings.FirstOrDefault(l => l.Id == id);
         if (listing is null) return OwnerCheckResult.NotFound;
 
-        if (requesterId is not null && listing.OwnerId != "" && listing.OwnerId != requesterId)
+        int? reqId = int.TryParse(requesterId, out var rid) ? rid : null;
+        if (reqId is not null && listing.OwnerId != null && listing.OwnerId != reqId)
             return OwnerCheckResult.Forbidden;
 
         _db.Listings.Remove(listing);

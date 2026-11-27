@@ -1,0 +1,7 @@
+[build]
+  publish = "ListingsApi/wwwroot"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

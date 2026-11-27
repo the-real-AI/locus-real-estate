@@ -1,6 +1,6 @@
 # Карта проекта (Project Map)
 
-> Полнофункциональная платформа объявлений о недвижимости Locus: бэкенд на ASP.NET Core (.NET 10 Minimal API / MVC), клиентское приложение на Angular 19+ (Signals & httpResource) и встроенный веб-портал с интерактивными практикумами по Урокам 1–9, структурам данных C# и принципам SOLID.
+> Полнофункциональная платформа объявлений о недвижимости Locus: бэкенд на ASP.NET Core (.NET 10 Minimal API / MVC), клиентское SPA-приложение на Angular 19+ (Signals & httpResource) и встроенный веб-портал с каталогом, фильтрацией, интерактивной ипотекой и административной панелью.
 
 ## Навигация по модулям
 
@@ -14,7 +14,7 @@
 | `ListingsApi/Validators/` | Серверная валидация FluentValidation и endpoint-фильтр `ValidationFilter<T>` для генерации `ValidationProblemDetails` с camelCase именами | `Validators/ListingValidators.cs`, `Validators/RegisterRequestValidator.cs`, `Validators/ValidationFilter.cs` |
 | `ListingsApi/Services/` | Бизнес-логика: `ListingService` (пагинация, сортировка, права автора), `AuthService` (PBKDF2 хеширование паролей), абстракция `IPhotoStorage` (`LocalPhotoStorage`) и правила `PhotoRules` | `Services/ListingService.cs`, `Services/AuthService.cs`, `Services/IPhotoStorage.cs`, `Services/PhotoRules.cs` |
 | `ListingsApi/Errors/` | Единая обработка необработанных исключений: логирование ошибки и возврат клиенту ProblemDetails 500 с уникальным `traceId` | `Errors/GlobalExceptionHandler.cs` |
-| `ListingsApi/wwwroot/` | Встроенный веб-портал Locus: каталог с пагинацией по 6 объявлений и сортировкой, модальное окно авторизации/регистрации с JWT, просмотр и загрузка фото, галерея Stitch 1–9, интерактивные стенды Уроков 5–9, коллекций C# и SOLID | `wwwroot/index.html`, `wwwroot/catalog.html`, `wwwroot/hub.html`, `wwwroot/script.js` |
+| `ListingsApi/wwwroot/` | Встроенный веб-портал Locus: каталог с пагинацией и сортировкой, модальное окно авторизации/регистрации с JWT, просмотр и загрузка фото, калькулятор ипотеки, страница деталей | `wwwroot/index.html`, `wwwroot/catalog.html`, `wwwroot/listing.html`, `wwwroot/about.html`, `wwwroot/contacts.html`, `wwwroot/script.js` |
 | `ListingsApi.Tests/` | Автоматические тесты xUnit: модульные тесты `PhotoRulesTests`, заглушка `FakePhotoStorage`, компонентные тесты `ListingServiceTests` (SQLite in-memory) и интеграционные HTTP тесты `ListingsApiTests` через `ApiFactory` | `ListingsApi.Tests/PhotoRulesTests.cs`, `ListingsApi.Tests/ListingServiceTests.cs`, `ListingsApi.Tests/ListingsApiTests.cs` |
 | `listings-web/` | Клиентское SPA на Angular 19+: сигналы (`signal`, `computed`), `httpResource`, страницы каталога, деталей, форм создания/редактирования, входа и регистрации, `AuthInterceptor`, `AuthGuard`, тесты Vitest | `src/main.ts` -> `src/app/app.ts`, `src/app/app.routes.ts`, `src/app/services/` |
 | `.agents/` | Конфигурация агента, локальные правила поведения и активные навыки (`context-first-code`, `project-map`, `antigravity-skill-selection`) | `.agents/AGENTS.md`, `.agents/skills/` |

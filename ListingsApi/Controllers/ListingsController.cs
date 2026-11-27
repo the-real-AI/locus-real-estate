@@ -22,8 +22,7 @@ public class ListingsController : ControllerBase
     [HttpGet]
     public ActionResult<IEnumerable<ListingResponse>> GetAll()
     {
-        var items = _store.GetAll().Select(l =>
-            new ListingResponse(l.Id, l.Title, l.Price, l.District, l.Address, l.Rooms, l.ImageUrl ?? "", l.OwnerId ?? "", l.CreatedAt));
+        var items = _store.GetAll().Select(l => ListingService.ToResponse(l));
         return Ok(items);
     }
 }
