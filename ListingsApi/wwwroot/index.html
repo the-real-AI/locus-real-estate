@@ -103,15 +103,15 @@
   </style>
   <script type="module" src="script.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased selection:bg-primary-fixed selection:text-on-primary-fixed min-h-screen pb-16">
+<body class="bg-background text-on-background font-body antialiased selection:bg-primary-fixed selection:text-on-primary-fixed min-h-screen pb-16 overflow-x-hidden">
 
   <!-- 1. TOP APP BAR (STITCH PLATFORM FLAGGSHIP) -->
   <header class="sticky top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md border-b border-outline-variant shadow-sm transition-all duration-200">
-    <div class="flex items-center justify-between px-4 sm:px-6 lg:px-8 max-w-[1320px] mx-auto w-full h-16">
+    <div class="flex items-center justify-between px-3 sm:px-6 lg:px-10 w-full h-16 gap-2">
       
       <!-- Brand & Primary Nav -->
-      <div class="flex items-center gap-6">
-        <a class="flex items-center gap-2.5 group" href="index.html">
+      <div class="flex items-center gap-4 lg:gap-6 shrink-0">
+        <a class="flex items-center gap-2.5 group shrink-0" href="index.html">
           <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm shadow-primary/30 group-hover:scale-105 transition-transform">
             <span class="material-symbols-outlined text-[22px]">apartment</span>
           </div>
@@ -122,24 +122,24 @@
         </a>
 
         <!-- Desktop Navigation Cluster -->
-        <nav class="hidden md:flex items-center space-x-6">
-          <a class="text-primary font-bold hover:text-primary transition-colors text-sm font-display border-b-2 border-primary py-1" href="index.html">Главная</a>
-          <a class="text-on-surface-variant hover:text-primary transition-colors text-sm font-display py-1" href="catalog.html">Каталог</a>
-          <a class="text-on-surface-variant hover:text-primary transition-colors text-sm font-display py-1" href="about.html">О нас</a>
-          <a class="text-on-surface-variant hover:text-primary transition-colors text-sm font-display py-1" href="contacts.html">Контакты</a>
+        <nav class="hidden md:flex items-center gap-5 lg:gap-6">
+          <a class="text-primary font-bold hover:text-primary transition-colors text-sm font-display border-b-2 border-primary py-1 whitespace-nowrap" href="index.html">Главная</a>
+          <a class="text-on-surface-variant hover:text-primary transition-colors text-sm font-display py-1 whitespace-nowrap" href="catalog.html">Каталог</a>
+          <a class="text-on-surface-variant hover:text-primary transition-colors text-sm font-display py-1 whitespace-nowrap" href="about.html">О нас</a>
+          <a class="text-on-surface-variant hover:text-primary transition-colors text-sm font-display py-1 whitespace-nowrap" href="contacts.html">Контакты</a>
         </nav>
       </div>
 
       <!-- Trailing Controls & User Center -->
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
         <!-- Currency Switcher Toggle -->
-        <div class="hidden sm:flex items-center p-0.5 rounded-xl bg-surface-container-low border border-outline-variant text-xs font-bold">
-          <button class="px-2.5 py-1 rounded-lg bg-surface-container-lowest text-primary shadow-xs transition-all duration-150" id="currUsd" onclick="setCurrency('USD')">USD $</button>
-          <button class="px-2.5 py-1 rounded-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" id="currUzs" onclick="setCurrency('UZS')">UZS сум</button>
+        <div class="hidden sm:flex items-center p-0.5 rounded-xl bg-surface-container-low border border-outline-variant text-xs font-bold shrink-0">
+          <button class="px-2.5 py-1 rounded-lg bg-surface-container-lowest text-primary shadow-xs transition-all duration-150 whitespace-nowrap" id="currUsd" onclick="setCurrency('USD')">USD $</button>
+          <button class="px-2.5 py-1 rounded-lg text-on-surface-variant hover:text-on-surface transition-all duration-150 whitespace-nowrap" id="currUzs" onclick="setCurrency('UZS')">UZS сум</button>
         </div>
 
         <!-- Notification Bell with Active Dropdown Trigger -->
-        <div class="relative">
+        <div class="relative shrink-0">
           <button aria-label="Уведомления" class="relative w-9 h-9 rounded-xl bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-95" id="notifButton" onclick="toggleNotifications()">
             <span class="material-symbols-outlined text-[20px]">notifications</span>
             <span class="absolute top-1 right-1 w-3.5 h-3.5 bg-error text-on-error rounded-full text-[9px] font-bold flex items-center justify-center shadow-xs">3</span>
@@ -147,39 +147,33 @@
         </div>
 
         <!-- Saved / Favorites -->
-        <a class="hidden sm:flex w-9 h-9 rounded-xl bg-surface-container-low hover:bg-surface-container items-center justify-center text-on-surface-variant hover:text-error transition-colors" href="catalog.html" title="Каталог">
+        <a class="hidden sm:flex w-9 h-9 rounded-xl bg-surface-container-low hover:bg-surface-container items-center justify-center text-on-surface-variant hover:text-error transition-colors shrink-0" href="catalog.html" title="Каталог">
           <span class="material-symbols-outlined text-[20px]">favorite</span>
         </a>
 
         <!-- Telegram Bot Quick Access -->
-        <a class="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors text-xs font-bold" href="https://t.me" target="_blank">
+        <a class="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors text-xs font-bold whitespace-nowrap shrink-0" href="https://t.me" target="_blank">
           <span class="material-symbols-outlined text-[16px] text-primary">send</span>
           <span>Telegram Бот</span>
         </a>
 
         <!-- Listing CTA Button (Emerald Green per Stitch Brand) -->
-        <div id="headerAuthContainer" class="flex items-center"></div>
-        <button onclick="openCreateModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-secondary hover:bg-on-secondary-container text-on-secondary text-xs sm:text-sm font-bold shadow-sm shadow-secondary/30 transition-transform duration-100 active:scale-95">
+        <div id="headerAuthContainer" class="flex items-center shrink-0"></div>
+        <button onclick="openCreateModal()" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-secondary hover:bg-on-secondary-container text-on-secondary text-xs sm:text-sm font-bold shadow-sm shadow-secondary/30 transition-transform duration-100 active:scale-95 whitespace-nowrap shrink-0">
           <span class="material-symbols-outlined text-base">add_circle</span>
           <span class="hidden sm:inline">Подать объявление</span>
           <span class="sm:hidden">Подать</span>
         </button>
 
-        <!-- User Profile Avatar -->
-        <div class="hidden lg:flex items-center gap-2 pl-2 border-l border-outline-variant">
-          <div class="w-8 h-8 rounded-xl bg-primary-fixed text-on-primary-fixed font-bold flex items-center justify-center text-xs shadow-xs">
-            СМ
-          </div>
-          <div class="flex flex-col text-left">
-            <span class="text-xs font-bold text-on-surface leading-tight">Сардор М.</span>
-            <span class="text-[10px] text-secondary flex items-center gap-0.5 font-bold">
-              <span class="material-symbols-outlined text-[11px]" style="font-variation-settings: 'FILL' 1;">verified</span> OneID
-            </span>
-          </div>
-        </div>
-
       </div>
     </div>
+    <!-- Mobile Navigation Bar -->
+    <nav class="flex md:hidden items-center gap-4 px-3 py-2 border-t border-outline-variant/50 overflow-x-auto text-xs font-display">
+      <a class="text-primary font-bold whitespace-nowrap" href="index.html">Главная</a>
+      <a class="text-on-surface-variant hover:text-primary whitespace-nowrap" href="catalog.html">Каталог</a>
+      <a class="text-on-surface-variant hover:text-primary whitespace-nowrap" href="about.html">О нас</a>
+      <a class="text-on-surface-variant hover:text-primary whitespace-nowrap" href="contacts.html">Контакты</a>
+    </nav>
   </header>
 
   <!-- 2. FLOATING NOTIFICATION CENTER POPOVER -->
@@ -239,7 +233,7 @@
   </div>
 
   <!-- 3. ОСНОВНОЙ КОНТЕНТ МАРКЕТПЛЕЙСА -->
-  <main class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-12">
+  <main class="w-full px-3 sm:px-6 lg:px-10 py-6 space-y-12">
 
     <!-- HERO SECTION (STITCH 9: 2-COLUMNS ASYMMETRIC GRID) -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -648,7 +642,7 @@
 
   <!-- 7. WEB FOOTER (STITCH 9 SPECIFICATION) -->
   <footer class="w-full bg-surface-container-low border-t border-outline-variant mt-12">
-    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-4 gap-8">
+    <div class="w-full px-3 sm:px-6 lg:px-10 py-10 grid grid-cols-1 md:grid-cols-4 gap-8">
       <!-- Brand & Mission -->
       <div class="space-y-3">
         <div class="flex items-center gap-2">
@@ -707,7 +701,7 @@
 
     <!-- Copyright Sub-Footer -->
     <div class="border-t border-outline-variant/60">
-      <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-2 text-xs text-on-surface-variant">
+      <div class="w-full px-3 sm:px-6 lg:px-10 py-4 flex flex-col md:flex-row justify-between items-center gap-2 text-xs text-on-surface-variant">
         <span>© 2026 Locus Real Estate Platform. Ташкент, Узбекистан. Все права защищены.</span>
         <div class="flex items-center gap-4">
           <a class="hover:text-primary transition-colors" href="about.html">Конфиденциальность</a>
