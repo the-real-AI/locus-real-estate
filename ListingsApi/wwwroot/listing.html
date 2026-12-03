@@ -79,11 +79,11 @@
   </script>
   <script type="module" src="script.js?v=20261203"></script>
 </head>
-<body class="bg-background text-on-surface antialiased font-body-md text-body-md pb-28">
+<body class="bg-background text-on-surface antialiased font-body-md text-body-md pb-28 overflow-x-hidden">
 
   <!-- TOP APP BAR -->
   <header class="sticky top-0 z-40 bg-surface-container-lowest/90 backdrop-blur-md shadow-sm border-b border-outline-variant/30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
       <a class="flex items-center gap-1 text-on-surface hover:text-primary active:scale-95 transition-all py-1" href="catalog.html">
         <span class="material-symbols-outlined text-primary text-xl">arrow_back</span>
         <span class="font-bold text-xs sm:text-sm font-display">Назад в каталог</span>
@@ -100,6 +100,12 @@
         </a>
       </div>
     </div>
+    <nav class="flex md:hidden items-center gap-4 px-3 py-2 border-t border-outline-variant/30 overflow-x-auto text-xs font-display">
+      <a class="text-on-surface-variant hover:text-primary whitespace-nowrap" href="index.html">Главная</a>
+      <a class="text-primary font-bold whitespace-nowrap" href="catalog.html">Каталог</a>
+      <a class="text-on-surface-variant hover:text-primary whitespace-nowrap" href="about.html">О нас</a>
+      <a class="text-on-surface-variant hover:text-primary whitespace-nowrap" href="contacts.html">Контакты</a>
+    </nav>
   </header>
 
   <main class="max-w-3xl mx-auto px-4 sm:px-6 space-y-6 pt-4" id="listingPageContainer">
@@ -129,8 +135,8 @@
       </section>
 
       <!-- Блок цены и адреса -->
-      <section class="bg-surface-container-lowest rounded-2xl p-5 sm:p-6 border border-outline-variant/30 shadow-sm space-y-3">
-        <div class="flex items-baseline justify-between">
+      <section class="bg-surface-container-lowest rounded-2xl p-4 sm:p-6 border border-outline-variant/30 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <span class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight font-display text-primary" id="pageDetailPrice">$0</span>
             <p class="text-xs text-on-surface-variant font-medium mt-0.5" id="pageDetailPriceUzs">~0 UZS (курс ЦБ)</p>
@@ -150,7 +156,7 @@
 
         <!-- Блок владельца (если это моё объявление) -->
         <div id="pageOwnControls" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 mt-2">
-          <div class="flex items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <span class="text-xs font-bold text-amber-800 flex items-center gap-1">
               <span>⭐ Это ваше объявление</span>
             </span>
@@ -171,7 +177,7 @@
       <!-- Сетка ключевых характеристик (Bento) -->
       <section class="space-y-3">
         <h2 class="text-lg font-bold text-on-surface font-display">Характеристики помещения</h2>
-        <div class="grid grid-cols-2 gap-3" id="pageDetailSpecs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="pageDetailSpecs">
           <!-- Заполняется в JS -->
         </div>
       </section>
@@ -226,7 +232,7 @@
           <span class="bg-primary/10 text-primary text-xs font-bold px-2.5 py-1 rounded-full">Банки РУз</span>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="bg-surface-container-low p-3.5 rounded-xl">
             <span class="text-xs text-on-surface-variant block mb-1 font-medium">Первоначальный взнос (30%):</span>
             <input id="detailCalcDown" type="text" readonly class="w-full bg-transparent font-extrabold text-sm sm:text-base text-on-surface border-0 p-0 focus:ring-0"/>

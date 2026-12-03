@@ -347,6 +347,98 @@
       box-shadow: 0 10px 25px rgba(0,0,0,0.5);
       margin-top: 8px;
     }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .table-scroll table {
+      min-width: 760px;
+    }
+
+    .modal-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 520px;
+      padding: 1.75rem;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      max-height: 92dvh;
+      overflow-y: auto;
+    }
+
+    .modal-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 768px) {
+      header {
+        padding: 0.85rem 1rem;
+      }
+      .nav-brand h2 {
+        font-size: 1.05rem;
+      }
+      main {
+        margin: 1.25rem auto;
+        padding: 0 0.85rem;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 0.85rem;
+        margin-bottom: 1.25rem;
+      }
+      .stat-card {
+        padding: 1rem;
+      }
+      .stat-val {
+        font-size: 1.2rem;
+      }
+      .table-header {
+        padding: 1rem;
+      }
+      th, td {
+        padding: 0.75rem 0.85rem;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .login-container {
+        padding: 1rem;
+      }
+      .login-box {
+        padding: 1.75rem 1.25rem;
+      }
+      .login-header h1 {
+        font-size: 1.35rem;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      .modal-card {
+        padding: 1.25rem;
+      }
+      .modal-grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .toast-container {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+      }
+      .form-group input {
+        font-size: 16px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -457,6 +549,7 @@
           </div>
         </div>
 
+        <div class="table-scroll">
         <table>
           <thead>
             <tr>
@@ -474,13 +567,14 @@
             <!-- Динамически заполняется -->
           </tbody>
         </table>
+        </div>
       </div>
     </main>
   </div>
 
   <!-- Модальное окно добавления объявления с фото в админке -->
   <div id="adminAddModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center; padding: 1rem;">
-    <div style="background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-lg); width: 100%; max-width: 500px; padding: 1.75rem; box-shadow: 0 20px 50px rgba(0,0,0,0.6);">
+    <div class="modal-card">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
         <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin: 0;">➕ Добавить объявление</h3>
         <button onclick="closeAddModal()" style="background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer;">&times;</button>
@@ -490,7 +584,7 @@
           <label>Заголовок объявления</label>
           <input type="text" id="adminTitle" required placeholder="Например: 3-комн. квартира в центре">
         </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+        <div class="modal-grid-2">
           <div class="form-group">
             <label>Цена (у.е.)</label>
             <input type="number" id="adminPrice" required min="1" placeholder="60000">
@@ -500,7 +594,7 @@
             <input type="number" id="adminRooms" required min="1" max="10" value="2">
           </div>
         </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+        <div class="modal-grid-2">
           <div class="form-group">
             <label>Район</label>
             <input type="text" id="adminDistrict" required placeholder="Юнусабад">
@@ -531,7 +625,7 @@
 
   <!-- Модальное окно полного редактирования любого объявления -->
   <div id="adminEditModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center; padding: 1rem;">
-    <div style="background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-lg); width: 100%; max-width: 520px; padding: 1.75rem; box-shadow: 0 20px 50px rgba(0,0,0,0.6);">
+    <div class="modal-card">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
         <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin: 0; color: #a5b4fc;">✏️ Редактировать объявление <span id="editModalListingIdBadge" style="color: white; font-size: 0.95rem; background: rgba(99,102,241,0.25); padding: 3px 8px; border-radius: 6px;">#...</span></h3>
         <button onclick="closeEditModal()" style="background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer;">&times;</button>
@@ -542,7 +636,7 @@
           <label>Заголовок объявления</label>
           <input type="text" id="editAdminTitle" required placeholder="Например: 3-комн. квартира">
         </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+        <div class="modal-grid-2">
           <div class="form-group">
             <label>Цена (у.е.)</label>
             <input type="number" id="editAdminPrice" required min="1" placeholder="60000">
@@ -552,7 +646,7 @@
             <input type="number" id="editAdminRooms" required min="1" max="10" value="2">
           </div>
         </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+        <div class="modal-grid-2">
           <div class="form-group">
             <label>Район</label>
             <input type="text" id="editAdminDistrict" required placeholder="Юнусабад">

@@ -97,11 +97,11 @@
   </style>
   <script type="module" src="script.js?v=20261203"></script>
 </head>
-<body class="bg-background text-on-surface font-body-md min-h-screen pb-24 antialiased">
+<body class="bg-background text-on-surface font-body-md min-h-screen pb-24 antialiased overflow-x-hidden">
 
   <!-- TOP APP BAR (STITCH 9 HEADER) -->
   <header class="docked full-width top-0 sticky z-40 bg-surface-container-lowest/95 dark:bg-inverse-surface/95 backdrop-blur-md shadow-sm border-b border-outline-variant/40">
-    <div class="flex justify-between items-center w-full px-4 sm:px-6 max-w-7xl mx-auto h-16">
+    <div class="flex justify-between items-center w-full px-3 sm:px-6 max-w-7xl mx-auto h-16 gap-2">
       <a href="index.html" class="flex items-center gap-2 group">
         <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm shadow-primary/30 group-hover:scale-105 transition-transform">
           <span class="material-symbols-outlined text-[20px]">apartment</span>
@@ -138,17 +138,24 @@
           <span class="material-symbols-outlined text-xl">dark_mode</span>
         </button>
 
-        <div id="headerAuthContainer" class="flex items-center"></div>
-        <button onclick="openCreateModal()" class="bg-secondary text-on-secondary px-3.5 py-2 rounded-xl text-sm font-bold flex items-center space-x-1.5 shadow-sm hover:opacity-95 active:scale-95 transition-transform duration-150">
+        <div id="headerAuthContainer" class="flex items-center shrink-0"></div>
+        <button onclick="openCreateModal()" class="bg-secondary text-on-secondary px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center space-x-1.5 shadow-sm hover:opacity-95 active:scale-95 transition-transform duration-150 shrink-0">
           <span class="material-symbols-outlined text-base">add_circle</span>
           <span>Подать</span>
         </button>
       </div>
     </div>
+    <!-- Mobile Navigation Bar -->
+    <nav class="flex md:hidden items-center gap-4 px-3 py-2 border-t border-outline-variant/40 overflow-x-auto text-xs font-display">
+      <a class="text-on-surface-variant hover:text-primary whitespace-nowrap" href="index.html">Главная</a>
+      <a class="text-primary font-bold whitespace-nowrap" href="catalog.html">Каталог</a>
+      <a class="text-on-surface-variant hover:text-primary whitespace-nowrap" href="about.html">О нас</a>
+      <a class="text-on-surface-variant hover:text-primary whitespace-nowrap" href="contacts.html">Контакты</a>
+    </nav>
   </header>
 
   <!-- ВСПЛЫВАЮЩИЙ ЦЕНТР УВЕДОМЛЕНИЙ -->
-  <div class="fixed right-4 sm:right-8 top-16 w-80 sm:w-96 z-50 bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-2xl transition-all duration-300 hidden" id="notificationCenter">
+  <div class="fixed right-2 left-2 sm:left-auto sm:right-8 top-16 w-auto sm:w-96 max-w-[calc(100vw-1rem)] z-50 bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-2xl transition-all duration-300 hidden" id="notificationCenter">
     <div class="p-4 border-b border-outline-variant/40 flex items-center justify-between">
       <div class="flex items-center gap-2">
         <span class="material-symbols-outlined text-primary text-[20px]">notifications_active</span>
@@ -177,8 +184,8 @@
   </div>
 
   <!-- STICKY SEARCH & FILTER CLUSTER (STITCH LOCUS_2) -->
-  <div class="sticky top-16 z-30 bg-surface-container-lowest/95 backdrop-blur-md pb-3 shadow-sm border-b border-outline-variant/30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-3 pt-3">
+  <div class="sticky top-[101px] md:top-16 z-30 bg-surface-container-lowest/95 backdrop-blur-md pb-3 shadow-sm border-b border-outline-variant/30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 space-y-3 pt-3">
       <!-- Поисковая строка -->
       <div class="relative flex items-center">
         <div class="absolute left-3.5 flex items-center pointer-events-none text-outline">
@@ -255,7 +262,7 @@
   <!-- MAIN FEED CONTAINER -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
     <!-- Мета-информация -->
-    <div class="flex items-center justify-between mb-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
       <h1 class="text-xl sm:text-2xl font-bold text-on-surface font-display">Каталог квартир в Ташкенте</h1>
       <span id="listings-count" class="text-xs sm:text-sm font-medium text-on-surface-variant bg-surface-container px-3 py-1 rounded-full">
         Загрузка объектов...
@@ -429,7 +436,7 @@
           <input type="text" id="newListingTitle" required placeholder="Например: 2-комн. квартира возле парка" class="w-full bg-surface-container-low border border-outline-variant/50 rounded-xl py-2 px-3 text-sm text-on-surface focus:ring-2 focus:ring-primary"/>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="text-xs font-bold text-on-surface-variant block mb-1">Цена ($) *</label>
             <input type="number" id="newListingPrice" required min="1" placeholder="55000" class="w-full bg-surface-container-low border border-outline-variant/50 rounded-xl py-2 px-3 text-sm text-on-surface focus:ring-2 focus:ring-primary"/>
@@ -440,7 +447,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="text-xs font-bold text-on-surface-variant block mb-1">Район Ташкента *</label>
             <input type="text" id="newListingDistrict" required placeholder="Чиланзар" class="w-full bg-surface-container-low border border-outline-variant/50 rounded-xl py-2 px-3 text-sm text-on-surface focus:ring-2 focus:ring-primary"/>
@@ -492,7 +499,7 @@
           <input type="text" id="editListingTitle" required class="w-full bg-surface-container-low border border-outline-variant/50 rounded-xl py-2 px-3 text-sm text-on-surface focus:ring-2 focus:ring-primary"/>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="text-xs font-bold text-on-surface-variant block mb-1">Цена ($) *</label>
             <input type="number" id="editListingPrice" required min="1" class="w-full bg-surface-container-low border border-outline-variant/50 rounded-xl py-2 px-3 text-sm text-on-surface focus:ring-2 focus:ring-primary"/>
@@ -503,7 +510,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="text-xs font-bold text-on-surface-variant block mb-1">Район *</label>
             <input type="text" id="editListingDistrict" required class="w-full bg-surface-container-low border border-outline-variant/50 rounded-xl py-2 px-3 text-sm text-on-surface focus:ring-2 focus:ring-primary"/>

@@ -41,6 +41,8 @@
       position: absolute;
       width: 500px;
       height: 500px;
+      max-width: 90vw;
+      max-height: 90vw;
       background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
       top: 50%;
       left: 50%;
@@ -58,6 +60,7 @@
     .container {
       position: relative;
       z-index: 10;
+      width: 100%;
       max-width: 640px;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
@@ -69,7 +72,7 @@
 
     .error-code {
       font-family: 'Outfit', sans-serif;
-      font-size: 7.5rem;
+      font-size: clamp(4.2rem, 18vw, 7.5rem);
       font-weight: 900;
       line-height: 1;
       background: linear-gradient(135deg, #ffffff 0%, #818cf8 50%, #c084fc 100%);
@@ -196,6 +199,17 @@
       margin-top: 2.5rem;
       font-size: 0.85rem;
       color: var(--text-muted);
+    }
+
+    @media (max-width: 520px) {
+      body { padding: 1rem; }
+      .container { padding: 2rem 1.25rem; border-radius: 18px; }
+      h1 { font-size: 1.5rem; }
+      p { font-size: 0.95rem; margin-bottom: 1.5rem; }
+      .search-box { flex-direction: column; }
+      .search-box input { font-size: 16px; }
+      .search-box button { width: 100%; }
+      .actions .btn { width: 100%; justify-content: center; }
     }
   </style>
 </head>

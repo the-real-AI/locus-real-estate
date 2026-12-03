@@ -38,7 +38,7 @@
 
   <main class="container">
 
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start;">
+    <div class="contacts-layout">
 
       <!-- ФОРМА СВЯЗИ -->
       <section class="card" id="formSection">
@@ -71,10 +71,12 @@
             </select>
           </p>
           <p>
-            Способ связи:<br>
-            <label><input type="radio" name="contact" value="call" checked> Позвонить</label>
-            <label><input type="radio" name="contact" value="telegram"> Telegram</label>
-            <label><input type="radio" name="contact" value="whatsapp"> WhatsApp</label>
+            Способ связи:
+            <div class="contact-methods">
+              <label><input type="radio" name="contact" value="call" checked> Позвонить</label>
+              <label><input type="radio" name="contact" value="telegram"> Telegram</label>
+              <label><input type="radio" name="contact" value="whatsapp"> WhatsApp</label>
+            </div>
           </p>
           <p>
             <label for="msg">Сообщение</label>

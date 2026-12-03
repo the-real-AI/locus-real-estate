@@ -550,10 +550,10 @@ function renderCatalogPagination(total, totalPages, startIdx, count) {
   }
 
   pagEl.innerHTML = `
-    <div class="text-xs text-slate-500 font-medium">
+    <div class="text-xs text-slate-500 font-medium text-center sm:text-left">
       Показано <strong>${fromNum}–${toNum}</strong> из <strong>${total}</strong> объектов (по 6 на странице)
     </div>
-    <div class="flex items-center gap-1.5">
+    <div class="flex flex-wrap items-center justify-center gap-1.5">
       ${buttonsHtml}
     </div>
   `;
@@ -1293,18 +1293,19 @@ function initAuthHeader() {
   if (!headerRight) return;
 
   const authHtml = currentAuthUser ? `
-    <div class="flex items-center gap-2">
-      <span class="text-xs font-bold text-slate-700 bg-slate-100 dark:bg-slate-800 dark:text-slate-200 px-3 py-1.5 rounded-xl hidden sm:inline-block">
+    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+      <span class="text-xs font-bold text-slate-700 bg-slate-100 dark:bg-slate-800 dark:text-slate-200 px-2.5 sm:px-3 py-1.5 rounded-xl hidden sm:inline-block max-w-[160px] lg:max-w-none truncate" title="${escapeHtml(currentAuthUser.email || '')}">
         👤 ${escapeHtml(currentAuthUser.email)}
       </span>
-      <button onclick="logoutUser()" class="text-xs font-bold text-red-600 hover:bg-red-50 border border-red-200 px-3 py-1.5 rounded-xl transition">
+      <button onclick="logoutUser()" class="text-xs font-bold text-red-600 hover:bg-red-50 border border-red-200 px-2.5 sm:px-3 py-1.5 rounded-xl transition whitespace-nowrap">
         Выйти
       </button>
     </div>
   ` : `
-    <button onclick="openAuthModal()" class="text-xs font-bold bg-primary text-white px-3.5 py-2 rounded-xl shadow-xs hover:bg-blue-700 transition flex items-center gap-1.5">
+    <button onclick="openAuthModal()" class="text-xs font-bold bg-primary text-white px-2.5 sm:px-3.5 py-2 rounded-xl shadow-xs hover:bg-blue-700 transition flex items-center gap-1.5 whitespace-nowrap">
       <span class="material-symbols-outlined text-sm">login</span>
-      <span>Войти / Регистрация</span>
+      <span class="hidden sm:inline">Войти / Регистрация</span>
+      <span class="sm:hidden">Войти</span>
     </button>
   `;
 
@@ -1320,7 +1321,7 @@ function openAuthModal() {
   }
   m.className = "modal-overlay";
   m.innerHTML = `
-    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-5">
+    <div class="w-full max-w-md mx-3 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-5 max-h-[92dvh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
         <div class="flex gap-2">
           <button id="modalTabLogin" onclick="switchModalAuthTab('login')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-primary text-white">Вход</button>

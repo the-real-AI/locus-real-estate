@@ -177,7 +177,7 @@
   </header>
 
   <!-- 2. FLOATING NOTIFICATION CENTER POPOVER -->
-  <div class="fixed right-4 sm:right-8 top-16 w-80 sm:w-96 z-50 bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-2xl transition-all duration-300 hidden" id="notificationCenter">
+  <div class="fixed right-2 left-2 sm:left-auto sm:right-8 top-16 w-auto sm:w-96 max-w-[calc(100vw-1rem)] z-50 bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-2xl transition-all duration-300 hidden" id="notificationCenter">
     <div class="p-3.5 border-b border-outline-variant/70 flex items-center justify-between">
       <div class="flex items-center gap-2">
         <span class="material-symbols-outlined text-primary text-[20px]">notifications_active</span>
@@ -325,7 +325,7 @@
         </div>
 
         <!-- Metric Badges Row -->
-        <div class="grid grid-cols-3 gap-3 mt-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mt-4">
           <div class="flex items-center gap-2.5 p-3 rounded-xl bg-surface-container-lowest border border-outline-variant/70 shadow-xs">
             <div class="w-8 h-8 rounded-lg bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center">
               <span class="material-symbols-outlined text-[18px]">percent</span>
@@ -796,7 +796,7 @@
           <input type="text" id="newListingTitle" required placeholder="Например: 2-комн. квартира возле парка" class="w-full bg-surface-container-low border border-outline-variant/50 rounded-xl py-2 px-3 text-sm text-on-surface focus:ring-2 focus:ring-primary"/>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="text-xs font-bold text-on-surface-variant block mb-1">Цена ($) *</label>
             <input type="number" id="newListingPrice" required min="1" placeholder="55000" class="w-full bg-surface-container-low border border-outline-variant/50 rounded-xl py-2 px-3 text-sm text-on-surface focus:ring-2 focus:ring-primary"/>
@@ -807,7 +807,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="text-xs font-bold text-on-surface-variant block mb-1">Район Ташкента *</label>
             <input type="text" id="newListingDistrict" required placeholder="Чиланзар" class="w-full bg-surface-container-low border border-outline-variant/50 rounded-xl py-2 px-3 text-sm text-on-surface focus:ring-2 focus:ring-primary"/>
@@ -902,7 +902,7 @@
           <label class="text-xs font-bold text-on-surface-variant block mb-1">Заголовок объявления *</label>
           <input type="text" id="editListingTitle" required class="w-full bg-surface-container-low border border-outline-variant/50 rounded-xl py-2 px-3 text-sm text-on-surface focus:ring-2 focus:ring-primary"/>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="text-xs font-bold text-on-surface-variant block mb-1">Цена ($) *</label>
             <input type="number" id="editListingPrice" required min="1" class="w-full bg-surface-container-low border border-outline-variant/50 rounded-xl py-2 px-3 text-sm text-on-surface focus:ring-2 focus:ring-primary"/>
@@ -912,7 +912,7 @@
             <input type="number" id="editListingRooms" required min="1" max="10" class="w-full bg-surface-container-low border border-outline-variant/50 rounded-xl py-2 px-3 text-sm text-on-surface focus:ring-2 focus:ring-primary"/>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="text-xs font-bold text-on-surface-variant block mb-1">Район *</label>
             <input type="text" id="editListingDistrict" required class="w-full bg-surface-container-low border border-outline-variant/50 rounded-xl py-2 px-3 text-sm text-on-surface focus:ring-2 focus:ring-primary"/>
