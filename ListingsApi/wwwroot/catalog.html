@@ -101,14 +101,14 @@
 
   <!-- TOP APP BAR (STITCH 9 HEADER) -->
   <header class="docked full-width top-0 sticky z-40 bg-surface-container-lowest/95 dark:bg-inverse-surface/95 backdrop-blur-md shadow-sm border-b border-outline-variant/40">
-    <div class="flex justify-between items-center w-full px-3 sm:px-6 max-w-7xl mx-auto h-16 gap-2">
-      <a href="index.html" class="flex items-center gap-2 group">
-        <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm shadow-primary/30 group-hover:scale-105 transition-transform">
-          <span class="material-symbols-outlined text-[20px]">apartment</span>
+    <div class="flex justify-between items-center w-full px-2.5 sm:px-6 max-w-7xl mx-auto h-16 gap-1.5 sm:gap-2">
+      <a href="index.html" class="flex items-center gap-1.5 sm:gap-2 group shrink-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm shadow-primary/30 group-hover:scale-105 transition-transform">
+          <span class="material-symbols-outlined text-[18px] sm:text-[20px]">apartment</span>
         </div>
         <div class="flex flex-col">
-          <span class="text-xl font-extrabold tracking-tight text-primary font-display leading-tight">Locus</span>
-          <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Ташкент</span>
+          <span class="text-lg sm:text-xl font-extrabold tracking-tight text-primary font-display leading-tight">Locus</span>
+          <span class="text-[9px] sm:text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Ташкент</span>
         </div>
       </a>
 
@@ -119,7 +119,7 @@
         <a class="text-on-surface-variant hover:text-primary transition-colors text-sm font-display py-1" href="contacts.html">Контакты</a>
       </nav>
 
-      <div class="flex items-center space-x-2 sm:space-x-3">
+      <div class="flex items-center gap-1 sm:gap-2.5 min-w-0">
         <!-- Валюта -->
         <div class="hidden sm:flex items-center p-0.5 rounded-xl bg-surface-container-low border border-outline-variant/60 text-xs font-bold">
           <button class="px-2.5 py-1 rounded-lg bg-surface-container-lowest text-primary shadow-xs transition-all" id="currUsd" onclick="setCurrency('USD')">USD $</button>
@@ -127,19 +127,19 @@
         </div>
 
         <!-- Уведомления -->
-        <div class="relative">
-          <button aria-label="Уведомления" class="relative w-9 h-9 rounded-xl bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-95" id="notifButton" onclick="toggleNotifications()">
-            <span class="material-symbols-outlined text-[20px]">notifications</span>
+        <div class="relative shrink-0">
+          <button aria-label="Уведомления" class="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-95" id="notifButton" onclick="toggleNotifications()">
+            <span class="material-symbols-outlined text-[18px] sm:text-[20px]">notifications</span>
             <span class="absolute top-1 right-1 w-3.5 h-3.5 bg-red-600 text-white rounded-full text-[9px] font-bold flex items-center justify-center shadow-xs">3</span>
           </button>
         </div>
 
-        <button class="p-2 rounded-xl text-on-surface-variant hover:bg-surface-container transition-colors" id="theme" title="Сменить тему">
-          <span class="material-symbols-outlined text-xl">dark_mode</span>
+        <button class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-on-surface-variant hover:bg-surface-container transition-colors flex items-center justify-center shrink-0" id="theme" title="Сменить тему">
+          <span class="material-symbols-outlined text-[18px] sm:text-xl">dark_mode</span>
         </button>
 
         <div id="headerAuthContainer" class="flex items-center shrink-0"></div>
-        <button onclick="openCreateModal()" class="bg-secondary text-on-secondary px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center space-x-1.5 shadow-sm hover:opacity-95 active:scale-95 transition-transform duration-150 shrink-0">
+        <button onclick="openCreateModal()" class="bg-secondary text-on-secondary px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1 shadow-sm hover:opacity-95 active:scale-95 transition-transform duration-150 shrink-0 whitespace-nowrap">
           <span class="material-symbols-outlined text-base">add_circle</span>
           <span>Подать</span>
         </button>
