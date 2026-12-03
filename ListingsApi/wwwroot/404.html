@@ -215,16 +215,16 @@
     </form>
 
     <div class="actions">
-      <a href="/" class="btn btn-primary">
+      <a href="index.html" class="btn btn-primary">
         🏠 Вернуться на главную
       </a>
-      <a href="/swagger" class="btn btn-secondary">
-        📚 Документация Swagger
+      <a href="catalog.html" class="btn btn-secondary">
+        📋 Перейти в каталог
       </a>
     </div>
 
     <footer>
-      <span>C# .NET 10 Minimal API &bull; Платформа объявлений</span>
+      <span>Firebase Firestore + Netlify &bull; Платформа объявлений</span>
     </footer>
   </div>
 
@@ -233,7 +233,7 @@
       e.preventDefault();
       const q = document.getElementById('searchInput').value.trim();
       if (q) {
-        window.location.href = '/?search=' + encodeURIComponent(q);
+        window.location.href = 'catalog.html?search=' + encodeURIComponent(q);
       }
     }
   </script>

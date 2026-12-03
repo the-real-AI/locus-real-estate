@@ -351,39 +351,38 @@
 </head>
 <body>
 
-  <!-- 1. ЭКРАН ВХОДА (LOGIN) -->
+  <!-- 1. ЭКРАН ВХОДА (FIREBASE AUTH) -->
   <div class="login-container" id="loginScreen">
     <div class="login-box">
       <div class="login-header">
         <div class="login-icon">🔐</div>
-        <h1>Вход в панель админа</h1>
-        <p>Административная консоль управления</p>
-        <div class="port-badge">🔒 Выделенный порт: 5001</div>
+        <h1>Вход в панель управления</h1>
+        <p>Управление объявлениями в Firebase Firestore</p>
+        <div class="port-badge">🔥 Firebase Auth &bull; Cloud Firestore</div>
       </div>
 
       <form onsubmit="handleLogin(event)">
         <div class="form-group">
-          <label>Логин администратора</label>
-          <input type="text" id="loginUser" value="admin" required placeholder="admin">
+          <label>Email</label>
+          <input type="email" id="loginUser" required placeholder="user@example.uz">
         </div>
         <div class="form-group">
-          <label>Пароль</label>
-          <input type="password" id="loginPass" value="admin123" required placeholder="••••••••">
+          <label>Пароль (от 6 символов)</label>
+          <input type="password" id="loginPass" required placeholder="••••••••">
         </div>
 
-        <button type="submit" class="btn-submit">Войти в консоль</button>
+        <button type="submit" id="loginSubmitBtn" class="btn-submit">Войти через Firebase</button>
       </form>
 
       <div class="login-hint" style="background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.25); text-align: left; padding: 1rem; border-radius: var(--radius-md); margin-top: 1.5rem;">
-        <div style="font-weight: 700; color: #a5b4fc; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
-          🔑 <span>Данные учетной записи для входа:</span>
+        <div style="font-weight: 700; color: #a5b4fc; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.5rem;">
+          🔥 <span>Единая авторизация Firebase</span>
         </div>
-        <div style="font-size: 0.85rem; color: #e2e8f0; line-height: 1.6;">
-          • Логин: <strong style="color: #38bdf8; font-family: monospace; font-size: 0.95rem;">admin</strong><br>
-          • Пароль: <strong style="color: #38bdf8; font-family: monospace; font-size: 0.95rem;">admin123</strong>
+        <div style="font-size: 0.82rem; color: #e2e8f0; line-height: 1.5;">
+          Войдите под своим аккаунтом Firebase Auth (тем же, что на основном сайте). После входа вы сможете добавлять, редактировать, удалять и загружать стартовые объявления в Firestore.
         </div>
-        <div style="margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-muted);">
-          * Доступ открыт только через порт <strong>5001</strong>. На основном клиентском сайте (порт 5000) ссылки на админку скрыты.
+        <div style="margin-top: 0.65rem;">
+          <a href="index.html" style="color: #38bdf8; font-size: 0.82rem; text-decoration: none;">← Вернуться на главную</a>
         </div>
       </div>
     </div>
@@ -395,15 +394,16 @@
       <div class="nav-brand">
         <span style="font-size: 1.5rem;">🛡️</span>
         <div>
-          <h2>Администратор Недвижимости</h2>
-          <div style="font-size: 0.75rem; color: var(--text-muted);">Порт 5001 &bull; Пользователь: <strong style="color: #38bdf8;">admin</strong></div>
+          <h2>Панель управления Locus</h2>
+          <div style="font-size: 0.75rem; color: var(--text-muted);">Firebase Firestore &bull; Аккаунт: <strong id="adminUserEmail" style="color: #38bdf8;">—</strong></div>
         </div>
-        <span class="admin-pill">Админ-доступ</span>
+        <span class="admin-pill">Firebase Sync</span>
       </div>
 
       <div style="display: flex; gap: 1rem; align-items: center;">
-        <a href="/" target="_blank" style="color: #a5b4fc; font-size: 0.85rem; text-decoration: none;">🌐 Публичный сайт</a>
-        <button class="btn-logout" onclick="handleLogout()" title="Завершить сессию администратора">🚪 Выйти (admin)</button>
+        <a href="index.html" style="color: #a5b4fc; font-size: 0.85rem; text-decoration: none;">🌐 Публичный сайт</a>
+        <a href="catalog.html" style="color: #a5b4fc; font-size: 0.85rem; text-decoration: none;">📋 Каталог</a>
+        <button class="btn-logout" onclick="handleLogout()" title="Выйти из аккаунта Firebase">🚪 Выйти</button>
       </div>
     </header>
 
@@ -435,10 +435,10 @@
         </div>
 
         <div class="stat-card">
-          <div class="stat-icon" style="background: rgba(168,85,247,0.15); color: #c084fc;">🗄️</div>
+          <div class="stat-icon" style="background: rgba(168,85,247,0.15); color: #c084fc;">🔥</div>
           <div>
-            <div class="stat-val" style="font-size: 1rem; color: #34d399;" id="statDb">🟢 SQLite Active</div>
-            <div class="stat-lbl">База данных СУБД</div>
+            <div class="stat-val" style="font-size: 1rem; color: #34d399;" id="statDb">🟢 Firebase Firestore</div>
+            <div class="stat-lbl">Облачная база данных</div>
           </div>
         </div>
       </div>
@@ -446,10 +446,15 @@
       <!-- Таблица объявлений -->
       <div class="table-container">
         <div class="table-header">
-          <div class="table-title">📋 Управление объявлениями базы данных</div>
-          <button class="btn-submit" style="width: auto; padding: 0.5rem 1rem; margin: 0; font-size: 0.85rem;" onclick="openAddModal()">
-            ➕ Добавить объявление
-          </button>
+          <div class="table-title">📋 Объявления в Firebase Firestore</div>
+          <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+            <button class="btn-logout" style="border-radius: var(--radius-md); font-size: 0.85rem; padding: 0.5rem 0.9rem;" onclick="handleSeedFirebase()">
+              📥 Загрузить стартовые (6 шт.)
+            </button>
+            <button class="btn-submit" style="width: auto; padding: 0.5rem 1rem; margin: 0; font-size: 0.85rem;" onclick="openAddModal()">
+              ➕ Добавить объявление
+            </button>
+          </div>
         </div>
 
         <table>
@@ -578,114 +583,142 @@
 
   <div class="toast-container" id="toastContainer"></div>
 
-  <script>
-    let authToken = localStorage.getItem('adminToken') || '';
+  <script type="module">
+    import {
+      fsGetListings, fsGetListing, fsCreateListing, fsUpdateListing,
+      fsUpdatePrice, fsDeleteListing, fsUploadPhoto, fsLogin, fsLogout,
+      onAuthChange, fsSeedStarterListings
+    } from "./firebase-app.js";
+
+    let currentUser = null;
     let currentListings = [];
 
-    window.addEventListener('DOMContentLoaded', () => {
-      if (authToken) {
+    onAuthChange((user) => {
+      currentUser = user;
+      if (user) {
+        document.getElementById('adminUserEmail').textContent = user.email || user.uid;
         showDashboard();
+      } else {
+        document.getElementById('dashScreen').style.display = 'none';
+        document.getElementById('loginScreen').style.display = 'flex';
       }
     });
 
     async function handleLogin(e) {
       e.preventDefault();
-      const user = document.getElementById('loginUser').value;
+      const email = document.getElementById('loginUser').value.trim();
       const pass = document.getElementById('loginPass').value;
+      const btn = document.getElementById('loginSubmitBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Вход...'; }
 
       try {
-        const res = await fetch('/api/admin/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username: user, password: pass })
-        });
-
-        const data = await res.json();
-        if (res.ok && data.success) {
-          authToken = data.token;
-          localStorage.setItem('adminToken', authToken);
-          showToast('Авторизация успешна!', 'success');
-          showDashboard();
-        } else {
-          showToast(data.message || 'Неверный логин или пароль', 'error');
-        }
+        await fsLogin(email, pass);
+        showToast('Авторизация в Firebase успешна!');
       } catch (err) {
-        showToast('Ошибка подключения к серверу', 'error');
+        let msg = 'Неверный email или пароль';
+        if (err?.code === 'auth/too-many-requests') msg = 'Слишком много попыток, попробуйте позже';
+        else if (err?.message) msg = err.message;
+        showToast(msg, 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Войти через Firebase'; }
       }
     }
 
-    function handleLogout() {
-      localStorage.removeItem('adminToken');
-      authToken = '';
-      document.getElementById('dashScreen').style.display = 'none';
-      document.getElementById('loginScreen').style.display = 'flex';
-      showToast('Вы вышли из системы');
+    async function handleLogout() {
+      await fsLogout();
+      showToast('Вы вышли из аккаунта Firebase');
     }
 
     async function showDashboard() {
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('dashScreen').style.display = 'flex';
-      loadStats();
-      loadListings();
+      await loadListings();
     }
 
-    async function loadStats() {
-      try {
-        const res = await fetch('/api/admin/stats', {
-          headers: { 'Authorization': 'Bearer ' + authToken }
-        });
-        if (res.status === 401) {
-          handleLogout();
-          return;
-        }
-        if (res.ok) {
-          const stats = await res.json();
-          document.getElementById('statTotal').innerText = stats.totalListings;
-          document.getElementById('statTotalVal').innerText = stats.totalValue.toLocaleString() + ' у.е.';
-          document.getElementById('statAvg').innerText = stats.avgPrice.toLocaleString() + ' у.е.';
-          document.getElementById('statDb').innerText = stats.databaseStatus;
-        }
-      } catch (e) {}
+    function updateStatsFromListings(items) {
+      const total = items.length;
+      const totalVal = items.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+      const avg = total > 0 ? Math.round(totalVal / total) : 0;
+      document.getElementById('statTotal').innerText = total;
+      document.getElementById('statTotalVal').innerText = totalVal.toLocaleString('ru-RU') + ' у.е.';
+      document.getElementById('statAvg').innerText = avg.toLocaleString('ru-RU') + ' у.е.';
+      document.getElementById('statDb').innerText = '🟢 Firebase Firestore';
     }
 
     async function loadListings() {
       try {
-        const res = await fetch('/api/listings');
-        currentListings = await res.json();
+        currentListings = await fsGetListings();
+        updateStatsFromListings(currentListings);
         const tbody = document.getElementById('tableBody');
 
+        if (!currentListings.length) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="8" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                В Firebase Firestore пока нет объявлений. Нажмите «📥 Загрузить стартовые (6 шт.)» или «➕ Добавить объявление».
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
         tbody.innerHTML = currentListings.map(i => {
+          const id = String(i.id);
+          const safeId = escapeHtml(id);
+          const isMine = currentUser && i.ownerId === currentUser.uid;
           const imgHtml = i.imageUrl
-            ? `<img src="${escapeHtml(i.imageUrl)}" alt="Фото" style="width: 44px; height: 34px; object-fit: cover; border-radius: 6px; border: 1px solid var(--card-border);" onerror="this.src='https://placehold.co/44x34/1e293b/a5b4fc?text=Дом'">`
+            ? `<img src="${escapeHtml(i.imageUrl)}" alt="Фото" style="width: 44px; height: 34px; object-fit: cover; border-radius: 6px; border: 1px solid var(--card-border);" onerror="this.src='images/room.jpg'">`
             : `<span style="font-size: 1.25rem;">🏠</span>`;
+          const ownerTag = isMine
+            ? `<span style="font-size:0.7rem;color:#34d399;background:rgba(16,185,129,0.15);padding:2px 6px;border-radius:999px;margin-left:6px;">Моё</span>`
+            : `<span style="font-size:0.7rem;color:#94a3b8;background:rgba(148,163,184,0.15);padding:2px 6px;border-radius:999px;margin-left:6px;" title="Правила Firestore разрешают изменять только свои объявления">Чужое</span>`;
+          const actionsHtml = isMine
+            ? `
+              <button class="btn-sm btn-edit" onclick="openEditModal('${safeId}')">✏️ Редактировать</button>
+              <button class="btn-sm" style="background: rgba(245,158,11,0.2); color: #fbbf24;" onclick="editPricePrompt('${safeId}', ${Number(i.price) || 0})">💰 Цена</button>
+              <button class="btn-sm btn-del" onclick="deleteListing('${safeId}')">🗑️ Удалить</button>
+            `
+            : `<a class="btn-sm btn-edit" style="text-decoration:none;display:inline-block;" href="listing.html?id=${encodeURIComponent(id)}" target="_blank">👁️ Открыть</a>`;
 
           return `
           <tr>
-            <td><strong>#${i.id}</strong></td>
+            <td><strong title="${safeId}">#${escapeHtml(id.slice(0, 8))}…</strong></td>
             <td>${imgHtml}</td>
-            <td style="font-weight: 600;">${escapeHtml(i.title)}</td>
-            <td>📍 ${escapeHtml(i.district)}</td>
-            <td style="color: var(--text-muted);">${escapeHtml(i.address)}</td>
-            <td>🚪 ${i.rooms}</td>
-            <td style="color: var(--accent); font-weight: 700;">${i.price.toLocaleString()} у.е.</td>
-            <td style="white-space: nowrap;">
-              <button class="btn-sm btn-edit" onclick="openEditModal(${i.id})">✏️ Редактировать</button>
-              <button class="btn-sm" style="background: rgba(245,158,11,0.2); color: #fbbf24;" onclick="editPricePrompt(${i.id}, ${i.price})">💰 Цена</button>
-              <button class="btn-sm btn-del" onclick="deleteListing(${i.id})">🗑️ Удалить</button>
-            </td>
+            <td style="font-weight: 600;">${escapeHtml(i.title || '')}${ownerTag}</td>
+            <td>📍 ${escapeHtml(i.district || '')}</td>
+            <td style="color: var(--text-muted);">${escapeHtml(i.address || '')}</td>
+            <td>🚪 ${Number(i.rooms) || 1}</td>
+            <td style="color: var(--accent); font-weight: 700;">${(Number(i.price) || 0).toLocaleString('ru-RU')} у.е.</td>
+            <td style="white-space: nowrap;">${actionsHtml}</td>
           </tr>
         `;
         }).join('');
-      } catch (e) {}
+      } catch (err) {
+        console.error(err);
+        document.getElementById('statDb').innerText = '🔴 Ошибка Firestore';
+        showToast('Ошибка загрузки данных из Firebase: ' + (err?.message || err), 'error');
+      }
     }
 
-    // Полное редактирование любого объявления администратором
+    async function handleSeedFirebase() {
+      try {
+        const added = await fsSeedStarterListings();
+        if (added > 0) {
+          showToast(`Загружено объявлений в Firebase: ${added}`);
+        } else {
+          showToast('Все стартовые объявления уже есть в Firebase');
+        }
+        await loadListings();
+      } catch (err) {
+        showToast('Ошибка загрузки: ' + (err?.message || err), 'error');
+      }
+    }
+
     async function openEditModal(id) {
-      let item = currentListings.find(x => x.id == id);
+      let item = currentListings.find(x => String(x.id) === String(id));
       if (!item) {
         try {
-          const res = await fetch(`/api/listings/${id}`);
-          if (res.ok) item = await res.json();
+          item = await fsGetListing(id);
         } catch (e) {}
       }
 
@@ -695,7 +728,7 @@
       }
 
       document.getElementById('editAdminId').value = item.id;
-      document.getElementById('editModalListingIdBadge').innerText = '#' + item.id;
+      document.getElementById('editModalListingIdBadge').innerText = '#' + String(item.id).slice(0, 8);
       document.getElementById('editAdminTitle').value = item.title || '';
       document.getElementById('editAdminPrice').value = item.price || 0;
       document.getElementById('editAdminRooms').value = item.rooms || 1;
@@ -718,9 +751,7 @@
       }
 
       const modal = document.getElementById('adminEditModal');
-      if (modal) {
-        modal.style.display = 'flex';
-      }
+      if (modal) modal.style.display = 'flex';
     }
 
     function closeEditModal() {
@@ -770,95 +801,67 @@
 
     async function handleAdminUpdate(e) {
       e.preventDefault();
-      const id = parseInt(document.getElementById('editAdminId').value, 10);
+      const id = document.getElementById('editAdminId').value;
       let imageUrl = sanitizeImageUrl(document.getElementById('editAdminImageUrl').value);
       const fileInput = document.getElementById('editAdminPhotoFile');
 
       if (fileInput.files.length > 0) {
-        const formData = new FormData();
-        formData.append('file', fileInput.files[0]);
         try {
-          const upRes = await fetch('/api/listings/upload', {
-            method: 'POST',
-            body: formData
-          });
-          if (upRes.ok) {
-            const upData = await upRes.json();
-            imageUrl = upData.url;
-          }
-        } catch (err) {}
+          imageUrl = await fsUploadPhoto(fileInput.files[0]);
+        } catch (err) {
+          showToast('Ошибка загрузки фото в Storage: ' + (err?.message || err), 'error');
+        }
       }
 
       const body = {
-        title: document.getElementById('editAdminTitle').value,
+        title: document.getElementById('editAdminTitle').value.trim(),
         price: parseFloat(document.getElementById('editAdminPrice').value),
-        district: document.getElementById('editAdminDistrict').value,
-        address: document.getElementById('editAdminAddress').value,
+        district: document.getElementById('editAdminDistrict').value.trim(),
+        address: document.getElementById('editAdminAddress').value.trim(),
         rooms: parseInt(document.getElementById('editAdminRooms').value, 10),
         imageUrl: imageUrl || null
       };
 
       try {
-        const res = await fetch(`/api/listings/${id}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + authToken
-          },
-          body: JSON.stringify(body)
-        });
-
-        if (res.ok || res.status === 204) {
-          closeEditModal();
-          showToast(`Объявление #${id} успешно обновлено!`);
-          loadStats();
-          loadListings();
-        } else {
-          showToast('Ошибка при обновлении объявления', 'error');
-        }
+        await fsUpdateListing(id, body);
+        closeEditModal();
+        showToast('Объявление обновлено в Firebase!');
+        await loadListings();
       } catch (err) {
-        showToast('Ошибка подключения к серверу', 'error');
+        showToast('Ошибка при обновлении: ' + (err?.message || err), 'error');
       }
     }
 
     async function editPricePrompt(id, oldPrice) {
-      const newPrice = prompt(`Укажите новую цену для объявления #${id}:`, oldPrice);
+      const newPrice = prompt('Укажите новую цену (у.е.):', oldPrice);
       if (!newPrice) return;
+      const parsed = parseFloat(newPrice);
+      if (isNaN(parsed) || parsed <= 0) {
+        showToast('Укажите корректную положительную цену', 'error');
+        return;
+      }
 
       try {
-        const res = await fetch(`/api/listings/${id}/price`, {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + authToken
-          },
-          body: JSON.stringify({ price: parseFloat(newPrice) })
-        });
-        if (res.ok) {
-          showToast(`Цена объявления #${id} обновлена!`);
-          loadStats();
-          loadListings();
-        }
-      } catch (e) {}
+        await fsUpdatePrice(id, parsed);
+        showToast('Цена обновлена в Firebase!');
+        await loadListings();
+      } catch (err) {
+        showToast('Ошибка при изменении цены: ' + (err?.message || err), 'error');
+      }
     }
 
     async function deleteListing(id) {
-      if (!confirm(`Удалить объявление #${id}?`)) return;
+      if (!confirm('Удалить объявление из Firebase Firestore? Это необратимо.')) return;
 
       try {
-        const res = await fetch(`/api/listings/${id}`, {
-          method: 'DELETE',
-          headers: { 'Authorization': 'Bearer ' + authToken }
-        });
-        if (res.ok) {
-          showToast(`Объявление #${id} удалено!`);
-          loadStats();
-          loadListings();
-        }
-      } catch (e) {}
+        await fsDeleteListing(id);
+        showToast('Объявление удалено из Firebase!');
+        await loadListings();
+      } catch (err) {
+        showToast('Ошибка при удалении: ' + (err?.message || err), 'error');
+      }
     }
 
-    // Модальное окно добавления в админке
     function openAddModal() {
       document.getElementById('adminTitle').value = '';
       document.getElementById('adminPrice').value = '';
@@ -908,46 +911,29 @@
       const fileInput = document.getElementById('adminPhotoFile');
 
       if (fileInput.files.length > 0) {
-        const formData = new FormData();
-        formData.append('file', fileInput.files[0]);
         try {
-          const upRes = await fetch('/api/listings/upload', {
-            method: 'POST',
-            body: formData
-          });
-          if (upRes.ok) {
-            const upData = await upRes.json();
-            imageUrl = upData.url;
-          }
-        } catch (err) {}
+          imageUrl = await fsUploadPhoto(fileInput.files[0]);
+        } catch (err) {
+          showToast('Ошибка загрузки фото в Storage: ' + (err?.message || err), 'error');
+        }
       }
 
       const body = {
-        title: document.getElementById('adminTitle').value,
+        title: document.getElementById('adminTitle').value.trim(),
         price: parseFloat(document.getElementById('adminPrice').value),
-        district: document.getElementById('adminDistrict').value,
-        address: document.getElementById('adminAddress').value,
-        rooms: parseInt(document.getElementById('adminRooms').value),
-        imageUrl: imageUrl || null
+        district: document.getElementById('adminDistrict').value.trim(),
+        address: document.getElementById('adminAddress').value.trim(),
+        rooms: parseInt(document.getElementById('adminRooms').value, 10),
+        imageUrl: imageUrl || 'images/room.jpg'
       };
 
       try {
-        const res = await fetch('/api/listings', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
-
-        if (res.ok) {
-          closeAddModal();
-          showToast('Объявление с фото успешно создано!');
-          loadStats();
-          loadListings();
-        } else {
-          showToast('Ошибка при создании объявления', 'error');
-        }
+        await fsCreateListing(body);
+        closeAddModal();
+        showToast('Объявление опубликовано в Firebase!');
+        await loadListings();
       } catch (err) {
-        showToast('Ошибка подключения к серверу', 'error');
+        showToast('Ошибка при создании: ' + (err?.message || err), 'error');
       }
     }
 
@@ -955,14 +941,31 @@
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
       toast.className = 'toast';
+      if (type === 'error') toast.style.borderLeftColor = '#f43f5e';
       toast.innerText = msg;
       container.appendChild(toast);
-      setTimeout(() => toast.remove(), 3000);
+      setTimeout(() => toast.remove(), 3500);
     }
 
     function escapeHtml(str) {
       return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
+
+    window.handleLogin = handleLogin;
+    window.handleLogout = handleLogout;
+    window.handleSeedFirebase = handleSeedFirebase;
+    window.openEditModal = openEditModal;
+    window.closeEditModal = closeEditModal;
+    window.handleEditAdminPhotoSelect = handleEditAdminPhotoSelect;
+    window.handleEditAdminUrlInput = handleEditAdminUrlInput;
+    window.handleAdminUpdate = handleAdminUpdate;
+    window.editPricePrompt = editPricePrompt;
+    window.deleteListing = deleteListing;
+    window.openAddModal = openAddModal;
+    window.closeAddModal = closeAddModal;
+    window.handleAdminPhotoSelect = handleAdminPhotoSelect;
+    window.handleAdminUrlInput = handleAdminUrlInput;
+    window.handleAdminCreate = handleAdminCreate;
   </script>
 </body>
 </html>

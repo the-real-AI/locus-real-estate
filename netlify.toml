@@ -1,12 +1,6 @@
 [build]
   publish = "ListingsApi/wwwroot"
 
-# SPA fallback — все неизвестные пути → index.html
-[[redirects]]
-  from   = "/*"
-  to     = "/index.html"
-  status = 200
-
 # Заголовки безопасности для всех страниц
 [[headers]]
   for = "/*"

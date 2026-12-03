@@ -4,7 +4,7 @@
 import {
   fsGetListings, fsGetListing, fsCreateListing, fsUpdateListing,
   fsDeleteListing, fsUploadPhoto, fsRegister, fsLogin, fsLogout, onAuthChange,
-  auth
+  fsSeedStarterListings, auth
 } from "./firebase-app.js";
 
 console.log("Locus script loaded (Firebase edition)");
@@ -17,6 +17,8 @@ onAuthChange(user => {
   currentAuthUser = user;
   initAuthHeader();
   if (typeof renderCatalog === "function" && document.querySelector("#listingsGrid")) renderCatalog();
+  if (typeof renderHeroFeaturedCard === "function" && document.querySelector("#featured-card")) renderHeroFeaturedCard();
+  if (typeof initListingPage === "function" && document.querySelector("#listingPageContainer")) initListingPage();
 });
 
 function isUserLoggedIn() { return !!currentAuthUser; }
@@ -198,28 +200,51 @@ const filterButtons = document.querySelectorAll(".filters button");
 const countEl       = document.querySelector("#listings-count");
 const listingsGrid  = document.querySelector("#listingsGrid");
 
-// Резервный список на случай сетевых сбоев / отключения Firebase
-const fallbackListings = [
-  { id: "demo-1", title: "2-комн. рядом с метро Чиланзар", price: 48000, district: "Чиланзар", address: "ул. Катартал, д. 12", rooms: 2, imageUrl: "images/room.jpg", ownerId: "", createdAt: "2026-09-17T06:22:55.790Z" },
-  { id: "demo-2", title: "3-комн. с дизайнерским ремонтом", price: 71000, district: "Юнусабад", address: "14-й квартал, д. 5", rooms: 3, imageUrl: "images/kitchen.jpg", ownerId: "", createdAt: "2026-09-17T06:22:55.790Z" },
-  { id: "demo-3", title: "1-комн. видовая студия", price: 32000, district: "Мирзо-Улугбек", address: "пр-т Мустакиллик, д. 88", rooms: 1, imageUrl: "images/view.jpg", ownerId: "", createdAt: "2026-09-17T06:22:55.790Z" },
-  { id: "demo-4", title: "Элитный пентхаус в центре", price: 150000, district: "Мирабад", address: "ул. Нукусская, 21", rooms: 5, imageUrl: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80", ownerId: "", createdAt: "2026-09-17T06:23:00.301Z" }
-];
+let firebaseLoadError = null;
+let pendingEditId = null;
 
-// ===== Загрузка каталога из Firebase Firestore =====
+// ===== Загрузка каталога исключительно из Firebase Firestore =====
 async function loadCatalog() {
+  firebaseLoadError = null;
   try {
-    const serverListings = await fsGetListings();
-    allListings = serverListings.length ? serverListings : fallbackListings;
+    allListings = await fsGetListings();
   } catch (err) {
-    console.warn("Firebase недоступен, используем демо-данные:", err);
-    allListings = fallbackListings;
+    console.error("Ошибка загрузки объявлений из Firebase Firestore:", err);
+    firebaseLoadError = err?.message || "Не удалось подключиться к Firebase Firestore";
+    allListings = [];
   }
 
   applyUrlFilters();
   renderCatalog();
   renderFeatured();
+  renderHeroFeaturedCard();
   updateHeroStats();
+
+  if (pendingEditId) {
+    const targetId = pendingEditId;
+    pendingEditId = null;
+    if (allListings.some(i => i.id == targetId)) {
+      openEditModal(targetId);
+    }
+  }
+}
+
+async function seedStarterListings() {
+  if (!isUserLoggedIn()) {
+    openAuthModal();
+    return;
+  }
+  try {
+    const added = await fsSeedStarterListings();
+    if (added > 0) {
+      alert(`✅ В Firebase Firestore добавлено стартовых объявлений: ${added}`);
+    } else {
+      alert("Все стартовые объявления уже есть в Firebase Firestore.");
+    }
+    await loadCatalog();
+  } catch (err) {
+    alert("Ошибка при загрузке объявлений в Firebase: " + (err?.message || err));
+  }
 }
 
 // Быстрый переход по клику на карточку района
@@ -247,6 +272,11 @@ function applyUrlFilters() {
   const roomsParam    = urlParams.get("rooms");
   const maxPriceParam = urlParams.get("maxPrice");
   const searchParam   = urlParams.get("search");
+  const editParam     = urlParams.get("edit");
+
+  if (editParam) {
+    pendingEditId = editParam;
+  }
 
   if (districtParam) {
     activeDistrict = districtParam;
@@ -402,11 +432,45 @@ function renderCatalog() {
     }
   });
 
+  if (firebaseLoadError) {
+    listingsGrid.innerHTML = `
+      <div class="col-span-full text-center py-14 px-4 rounded-2xl border border-red-200 bg-red-50/60 dark:bg-red-950/20 dark:border-red-900/50 text-on-surface-variant space-y-3">
+        <p class="text-3xl">⚠️</p>
+        <p class="font-bold font-display text-on-surface">Не удалось загрузить объявления из Firebase Firestore</p>
+        <p class="text-xs text-red-600 dark:text-red-400 max-w-md mx-auto">${escapeHtml(firebaseLoadError)}</p>
+        <button onclick="loadCatalog()" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold shadow-xs hover:opacity-95 transition">
+          Повторить загрузку
+        </button>
+      </div>`;
+    const pEl = document.getElementById("catalogPagination");
+    if (pEl) pEl.innerHTML = "";
+    return;
+  }
+
+  if (!allListings.length) {
+    const authActionBtn = isUserLoggedIn()
+      ? `<button onclick="seedStarterListings()" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold shadow-xs hover:opacity-95 transition">Загрузить стартовые объявления (6 шт.) в Firebase</button>`
+      : `<button onclick="openAuthModal()" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold shadow-xs hover:opacity-95 transition">Войти в аккаунт</button>`;
+    listingsGrid.innerHTML = `
+      <div class="col-span-full text-center py-14 px-4 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest text-on-surface-variant space-y-3">
+        <p class="text-3xl">🏠</p>
+        <p class="font-bold font-display text-on-surface">В базе Firebase Firestore пока нет объявлений</p>
+        <p class="text-xs text-outline max-w-md mx-auto">Все объявления хранятся в облачной базе Firebase. Добавьте первое объявление или загрузите стартовый набор объектов.</p>
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+          ${authActionBtn}
+          <button onclick="openCreateModal()" class="px-4 py-2 rounded-xl bg-secondary text-white text-xs font-bold shadow-xs hover:opacity-95 transition">➕ Подать объявление</button>
+        </div>
+      </div>`;
+    const pEl = document.getElementById("catalogPagination");
+    if (pEl) pEl.innerHTML = "";
+    return;
+  }
+
   if (!filtered.length) {
     listingsGrid.innerHTML = `
       <div class="col-span-full text-center py-16 text-on-surface-variant">
         <p class="text-3xl mb-2">🔍</p>
-        <p class="font-bold font-display">${activeDistrict === "mine" ? "У вас пока нет опубликованных объявлений." : "Объявлений по заданным критериям не найдено."}</p>
+        <p class="font-bold font-display">${activeDistrict === "mine" ? "У вас пока нет опубликованных объявлений в Firebase." : "Объявлений по заданным критериям не найдено."}</p>
         <p class="text-xs text-outline mt-1">Попробуйте выбрать другой район или <button onclick="resetAllFilters()" class="text-primary underline font-bold cursor-pointer">сбросить фильтры</button></p>
       </div>`;
     const pEl = document.getElementById("catalogPagination");
@@ -573,9 +637,107 @@ function renderFeatured() {
 function updateHeroStats() {
   const heroCount = document.querySelector("#hero-count");
   const statCount = document.querySelector("#stat-count");
-  const total = allListings.length ? allListings.length : 150;
+  const total = allListings.length;
   if (heroCount) heroCount.textContent = total;
-  if (statCount) statCount.textContent = `${total}+`;
+  if (statCount) statCount.textContent = String(total);
+}
+
+function renderHeroFeaturedCard() {
+  const container = document.getElementById("featured-card");
+  if (!container) return;
+
+  if (!allListings.length) {
+    container.innerHTML = `
+      <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-8 text-center shadow-lg space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-primary-fixed text-on-primary-fixed flex items-center justify-center mx-auto">
+          <span class="material-symbols-outlined text-2xl">cloud_upload</span>
+        </div>
+        <h3 class="font-display font-bold text-lg text-on-surface">Спецпредложение из Firebase</h3>
+        <p class="text-xs text-on-surface-variant">В коллекции <code class="px-1.5 py-0.5 rounded bg-surface-container">listings</code> пока нет объектов. Разместите первое объявление или загрузите стартовый каталог.</p>
+        <div class="flex flex-wrap justify-center gap-2 pt-2">
+          ${isUserLoggedIn()
+            ? `<button onclick="seedStarterListings()" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold shadow-xs hover:opacity-95">Загрузить стартовые объекты</button>`
+            : `<button onclick="openAuthModal()" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold shadow-xs hover:opacity-95">Войти в Firebase</button>`}
+          <button onclick="openCreateModal()" class="px-4 py-2 rounded-xl bg-secondary text-white text-xs font-bold shadow-xs hover:opacity-95">Подать объявление</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const item = allListings[0];
+  const photo = item.imageUrl || "images/room.jpg";
+  const area = item.rooms * 26 + 10;
+  const pricePerSqm = Math.round(item.price / area);
+  const priceUzs = Math.round(item.price * 12800).toLocaleString("ru-RU");
+  const ownerLabel = item.ownerEmail ? escapeHtml(item.ownerEmail) : "Собственник · Firebase";
+  const initials = (item.ownerEmail || "LC").slice(0, 2).toUpperCase();
+
+  container.innerHTML = `
+    <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant overflow-hidden shadow-lg hover:border-primary/40 transition-all duration-300">
+      <div class="relative aspect-[16/10] overflow-hidden group cursor-pointer" onclick="location.href='listing.html?id=${encodeURIComponent(item.id)}'">
+        <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" src="${photo}" alt="${escapeHtml(item.title)}" onerror="this.src='images/room.jpg'"/>
+        <div class="absolute top-3 left-3 flex items-center gap-1.5 px-3 py-1 rounded-full bg-error text-on-error text-xs font-bold shadow-md">
+          <span class="material-symbols-outlined text-[14px]">local_fire_department</span>
+          <span>Актуально в Firebase</span>
+        </div>
+        <button aria-label="Сохранить" onclick="event.stopPropagation(); toggleFavorite('${item.id}')" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-surface-container-lowest/80 backdrop-blur-md flex items-center justify-center text-outline hover:text-error transition-colors shadow-xs">
+          <span class="material-symbols-outlined text-[18px]">favorite</span>
+        </button>
+        <div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-inverse-surface/85 backdrop-blur-md text-inverse-on-surface text-xs font-medium flex items-center gap-1 max-w-[90%]">
+          <span class="material-symbols-outlined text-[14px] text-secondary-fixed shrink-0">location_on</span>
+          <span class="truncate">${escapeHtml(item.district)}${item.address ? ", " + escapeHtml(item.address) : ""}</span>
+        </div>
+      </div>
+
+      <div class="p-5 space-y-3">
+        <div class="flex items-baseline justify-between">
+          <div>
+            <span class="text-2xl font-extrabold text-primary font-display">$${Number(item.price).toLocaleString("en-US")}</span>
+            <span class="block text-xs text-on-surface-variant font-medium">~ ${priceUzs} UZS</span>
+          </div>
+          <span class="text-xs font-bold text-on-surface-variant bg-surface-container px-2.5 py-1 rounded">~ $${pricePerSqm.toLocaleString("en-US")} / м²</span>
+        </div>
+
+        <h3 class="text-sm font-bold text-on-surface font-display truncate" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</h3>
+
+        <div class="flex items-center gap-2 text-xs text-on-surface-variant pb-2 border-b border-outline-variant/60">
+          <span class="bg-surface-container-low px-2 py-1 rounded-md text-on-surface font-semibold">~${area} м²</span>
+          <span class="bg-surface-container-low px-2 py-1 rounded-md text-on-surface font-semibold">${item.rooms} комн.</span>
+          <span class="ml-auto text-secondary font-bold">Firebase Firestore</span>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center font-bold text-primary text-xs shrink-0">
+              ${escapeHtml(initials)}
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-on-surface flex items-center gap-1 truncate">
+                <span class="truncate">${ownerLabel}</span>
+                <span class="material-symbols-outlined text-[14px] text-secondary shrink-0" style="font-variation-settings: 'FILL' 1;">verified</span>
+              </div>
+              <div class="text-[10px] text-outline">Проверено в Firebase</div>
+            </div>
+          </div>
+          <a href="listing.html?id=${encodeURIComponent(item.id)}" class="text-[11px] font-bold text-primary hover:underline shrink-0">
+            Открыть →
+          </a>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <a class="h-10 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant text-on-surface text-xs font-bold flex items-center justify-center gap-1.5 transition-colors" href="tel:+998901234567">
+            <span class="material-symbols-outlined text-[16px] text-primary">call</span>
+            <span>Позвонить</span>
+          </a>
+          <button onclick="openDetails('${item.id}')" class="h-10 rounded-xl bg-primary hover:bg-primary/95 text-on-primary text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-transform active:scale-95">
+            <span class="material-symbols-outlined text-[16px]">visibility</span>
+            <span>Подробнее</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
 }
 
 // ===== 7. Детальный просмотр =====
@@ -690,9 +852,10 @@ async function handleClientCreate(e) {
     try {
       imageUrl = await fsUploadPhoto(fileInput.files[0]);
     } catch (err) {
-      console.warn("Ошибка загрузки фото:", err);
-      const prevImg = document.getElementById("clientPhotoPreview");
-      if (prevImg?.src) imageUrl = prevImg.src;
+      console.warn("Ошибка загрузки фото в Firebase Storage:", err);
+      if (!imageUrl) {
+        alert("⚠️ Фото не удалось загрузить в Firebase Storage (" + (err?.message || "проверьте правила Storage") + "). Будет использовано изображение по умолчанию или указанная ссылка.");
+      }
     }
   }
 
@@ -763,7 +926,7 @@ async function handleEditSubmit(e) {
   if (!isUserLoggedIn()) { openAuthModal(); return; }
 
   const id = document.getElementById("editListingId")?.value;
-  let imageUrl = document.getElementById("editListingUrl")?.value.trim() || "";
+  let imageUrl = sanitizeImageUrl(document.getElementById("editListingUrl")?.value || "");
   const fileInput = document.getElementById("editListingFile");
 
   const submitBtn = e.target.querySelector('[type="submit"]');
@@ -774,9 +937,8 @@ async function handleEditSubmit(e) {
     try {
       imageUrl = await fsUploadPhoto(fileInput.files[0]);
     } catch (err) {
-      console.warn("Ошибка загрузки фото:", err);
-      const prevImg = document.getElementById("editPhotoPreview");
-      if (prevImg?.src) imageUrl = prevImg.src;
+      console.warn("Ошибка загрузки фото в Firebase Storage:", err);
+      alert("⚠️ Не удалось загрузить новое фото в Firebase Storage (" + (err?.message || "проверьте правила Storage") + "). Сохраняем текущую ссылку.");
     }
   }
 
@@ -1016,16 +1178,18 @@ async function initListingPage() {
   if (elMonthly) elMonthly.value = `~ ${monthlyPayment.toLocaleString("ru-RU")} у.е./мес`;
 
   // Своё объявление?
+  const controls = document.getElementById("pageOwnControls");
   if (isMine) {
-    const controls = document.getElementById("pageOwnControls");
     if (controls) controls.style.display = "block";
     const editBtn = document.getElementById("pageEditBtn");
     const delBtn = document.getElementById("pageDeleteBtn");
-    if (editBtn) editBtn.onclick = () => { window.location.href = `catalog.html`; };
+    if (editBtn) editBtn.onclick = () => { window.location.href = `catalog.html?edit=${encodeURIComponent(item.id)}`; };
     if (delBtn) delBtn.onclick = async () => {
       await deleteOwnListing(item.id);
       window.location.href = "catalog.html";
     };
+  } else if (controls) {
+    controls.style.display = "none";
   }
 }
 
@@ -1269,3 +1433,5 @@ window.closeAuthModal       = closeAuthModal;
 window.switchModalAuthTab   = switchModalAuthTab;
 window.submitModalAuth      = submitModalAuth;
 window.logoutUser           = logoutUser;
+window.seedStarterListings  = seedStarterListings;
+window.loadCatalog          = loadCatalog;
