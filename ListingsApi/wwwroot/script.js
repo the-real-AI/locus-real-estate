@@ -5,7 +5,7 @@ import {
   fsGetListings, fsGetListing, fsCreateListing, fsUpdateListing,
   fsDeleteListing, fsUploadPhoto, fsRegister, fsLogin, fsLogout, onAuthChange,
   fsSeedStarterListings, auth
-} from "./firebase-app.js";
+} from "./firebase-app.js?v=20261203";
 
 console.log("Locus script loaded (Firebase edition)");
 
@@ -16,6 +16,7 @@ let currentAuthUser = null; // Firebase User object (uid, email)
 onAuthChange(user => {
   currentAuthUser = user;
   initAuthHeader();
+  if (typeof maybeAutoSeedFirestore === "function") maybeAutoSeedFirestore();
   if (typeof renderCatalog === "function" && document.querySelector("#listingsGrid")) renderCatalog();
   if (typeof renderHeroFeaturedCard === "function" && document.querySelector("#featured-card")) renderHeroFeaturedCard();
   if (typeof initListingPage === "function" && document.querySelector("#listingPageContainer")) initListingPage();
@@ -202,6 +203,8 @@ const listingsGrid  = document.querySelector("#listingsGrid");
 
 let firebaseLoadError = null;
 let pendingEditId = null;
+let catalogLoadedOnce = false;
+let autoSeedingInProgress = false;
 
 // ===== Загрузка каталога исключительно из Firebase Firestore =====
 async function loadCatalog() {
@@ -213,6 +216,7 @@ async function loadCatalog() {
     firebaseLoadError = err?.message || "Не удалось подключиться к Firebase Firestore";
     allListings = [];
   }
+  catalogLoadedOnce = true;
 
   applyUrlFilters();
   renderCatalog();
@@ -220,12 +224,41 @@ async function loadCatalog() {
   renderHeroFeaturedCard();
   updateHeroStats();
 
+  await maybeAutoSeedFirestore();
+
   if (pendingEditId) {
     const targetId = pendingEditId;
     pendingEditId = null;
     if (allListings.some(i => i.id == targetId)) {
       openEditModal(targetId);
     }
+  }
+}
+
+async function maybeAutoSeedFirestore() {
+  if (!catalogLoadedOnce || autoSeedingInProgress || firebaseLoadError) return;
+  if (!isUserLoggedIn() || allListings.length > 0) return;
+  try {
+    if (localStorage.getItem("locus_auto_seeded_v1") === "1") return;
+    localStorage.setItem("locus_auto_seeded_v1", "1");
+  } catch {}
+
+  autoSeedingInProgress = true;
+  try {
+    const added = await fsSeedStarterListings();
+    if (added > 0) {
+      allListings = await fsGetListings();
+      renderCatalog();
+      renderFeatured();
+      renderHeroFeaturedCard();
+      updateHeroStats();
+    }
+  } catch (err) {
+    console.error("Автозагрузка стартовых объявлений в Firestore не удалась:", err);
+    firebaseLoadError = "Не удалось записать объявления в Firestore (" + (err?.message || err) + "). Проверьте правила в Firebase Console → Firestore → Rules.";
+    renderCatalog();
+  } finally {
+    autoSeedingInProgress = false;
   }
 }
 
