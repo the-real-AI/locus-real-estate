@@ -152,9 +152,10 @@ nav a:hover {
 
 /* ===== 3. Контейнер и Карточки ===== */
 .container {
-  max-width: 1100px;
+  width: 100%;
+  max-width: none;
   margin: 24px auto;
-  padding: 0 16px;
+  padding: 0 clamp(12px, 2.5vw, 40px);
 }
 
 .card {
@@ -860,9 +861,10 @@ footer {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
   gap: 32px;
-  max-width: 1100px;
+  width: 100%;
+  max-width: none;
   margin: 0 auto 24px;
-  padding: 40px 24px 0;
+  padding: 40px clamp(12px, 2.5vw, 40px) 0;
 }
 
 .footer-grid h4 {
@@ -887,13 +889,14 @@ footer {
 
 .footer-bottom {
   border-top: 1px solid var(--card-border);
-  padding: 16px 24px;
+  padding: 16px clamp(12px, 2.5vw, 40px);
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  max-width: 1100px;
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
   font-size: 0.85rem;
   color: var(--text-muted);
